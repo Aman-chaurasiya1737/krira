@@ -1,0 +1,19 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# PHP & Server logs
+*.log
+error_log
+.phpunit.result.cache
+
+# Local environment / temporary files
+.env
+.env.local

@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "api/**/*.php": { "runtime": "vercel-php@0.7.2" },
+    "*.php": { "runtime": "vercel-php@0.7.2" },
+    "actions/*.php": { "runtime": "vercel-php@0.7.2" }
+  },
+  "routes": [
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/actions/(.*)", "dest": "/actions/$1" },
+    { "src": "/product", "dest": "/product.php" },
+    { "src": "/cart", "dest": "/cart.php" },
+    { "src": "/checkout", "dest": "/checkout.php" },
+    { "src": "/order-success", "dest": "/order-success.php" },
+    { "src": "/(.*)", "dest": "/$1" }
+  ]
+}

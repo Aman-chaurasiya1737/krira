@@ -1,0 +1,121 @@
+/* Suhaan Ethnic Studio Custom Styles */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-maroon: #800020;
+    --primary-dark: #580016;
+    --gold-accent: #d4af37;
+    --gold-dark: #b8860b;
+    --ivory-bg: #fdfbf7;
+    --border-color: #f1e9dc;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--ivory-bg);
+    color: #2d2a29;
+}
+
+h1, h2, h3, h4, .font-serif {
+    font-family: 'Playfair Display', serif;
+}
+
+/* Gold Gradient text */
+.text-gold-gradient {
+    background: linear-gradient(135deg, #d4af37 0%, #aa771c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Maroon Gradient background */
+.bg-maroon-gradient {
+    background: linear-gradient(135deg, #800020 0%, #4a0013 100%);
+}
+
+.bg-gold-gradient {
+    background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+}
+
+/* Subtle ethnic border pattern */
+.border-ethnic {
+    border-color: #ebdcc9;
+}
+
+/* Card hover animation */
+.product-card {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 30px -10px rgba(128, 0, 32, 0.12);
+}
+
+/* Image zoom effect */
+.img-zoom-container {
+    overflow: hidden;
+}
+
+.img-zoom-container img {
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-card:hover .img-zoom-container img {
+    transform: scale(1.06);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f8f4ee;
+}
+::-webkit-scrollbar-thumb {
+    background: #d4af37;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #800020;
+}
+
+/* Toast Notification Animation */
+@keyframes slideInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.toast-animate {
+    animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Print Invoice Styling */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #invoice-print-area, #invoice-print-area * {
+        visibility: visible;
+    }
+    #invoice-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 20px;
+        background: white !important;
+        color: black !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+}
+
