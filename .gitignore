@@ -17,3 +17,4 @@ error_log
 # Local environment / temporary files
 .env
 .env.local
+
