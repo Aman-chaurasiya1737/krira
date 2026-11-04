@@ -1,10 +1,11 @@
 <?php
 /**
- * Shopping Bag / Cart Page
+ * Krira - Shopping Bag / Cart Page
  */
-$pageTitle = 'Shopping Bag | Suhaan Ethnic Studio';
+
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/includes/cart.php';
+$pageTitle = 'Shopping Bag | ' . APP_NAME;
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
 
@@ -20,7 +21,7 @@ $activeCoupon = $cart->getCoupon();
 <div class="bg-ivory-100/50 border-b border-ivory-200 py-4">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 class="font-serif text-2xl sm:text-3xl font-bold text-maroon-900">Your Shopping Bag</h1>
-        <p class="text-xs text-gray-500 mt-1">Review your selected Indian ladies suits and proceed to instant checkout</p>
+        <p class="text-xs text-gray-500 mt-1">Review your selected Krira ethnic ensembles before proceeding to Cash on Delivery checkout</p>
     </div>
 </div>
 
@@ -33,10 +34,10 @@ $activeCoupon = $cart->getCoupon();
             </div>
             <h2 class="font-serif text-2xl font-bold text-gray-800 mb-2">Your Bag is Empty</h2>
             <p class="text-xs text-gray-500 leading-relaxed mb-6">
-                You haven't added any ethnic suits to your bag yet. Explore our handcrafted festive collections and find your royal fit!
+                You haven't added any ethnic ensembles to your bag yet. Explore our handcrafted festive collections and find your royal fit!
             </p>
-            <a href="index.php" class="inline-flex items-center space-x-2 px-8 py-3.5 rounded-full bg-maroon-gradient text-white text-xs font-bold tracking-wide shadow-lg hover:scale-105 transition-all">
-                <span>Explore Ethnic Suits</span>
+            <a href="index.php" class="inline-flex items-center space-x-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#800020] to-[#4a0013] text-white text-xs font-bold tracking-wide shadow-lg hover:scale-105 transition-all">
+                <span>Explore Krira Outfits</span>
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
         </div>
@@ -133,7 +134,7 @@ $activeCoupon = $cart->getCoupon();
                 <div class="pt-2">
                     <a href="index.php" class="inline-flex items-center space-x-2 text-xs font-bold text-maroon-800 hover:underline">
                         <i class="fa-solid fa-arrow-left text-[10px]"></i>
-                        <span>Continue Shopping for More Suits</span>
+                        <span>Continue Shopping for More Ensembles</span>
                     </a>
                 </div>
             </div>
@@ -172,8 +173,8 @@ $activeCoupon = $cart->getCoupon();
                         </div>
 
                         <div class="flex justify-between text-gray-600">
-                            <span>Taxes & GST (Included)</span>
-                            <span class="text-gray-400">₹0.00</span>
+                            <span>Payment Mode</span>
+                            <span class="text-emerald-700 font-bold uppercase text-[11px]">Cash on Delivery</span>
                         </div>
                     </div>
 
@@ -208,8 +209,8 @@ $activeCoupon = $cart->getCoupon();
                     <!-- Grand Total -->
                     <div class="flex justify-between items-baseline pt-1">
                         <div>
-                            <span class="font-serif text-base font-bold text-gray-900 block">Total Payable</span>
-                            <span class="text-[10px] text-gray-400">All Indian taxes included</span>
+                            <span class="font-serif text-base font-bold text-gray-900 block">Total Payable (COD)</span>
+                            <span class="text-[10px] text-gray-400">Pay at doorstep upon delivery</span>
                         </div>
                         <span id="cart-total-val" class="font-serif text-2xl font-extrabold text-maroon-900">
                             ₹<?= number_format($total) ?>
@@ -220,9 +221,9 @@ $activeCoupon = $cart->getCoupon();
                     <div class="pt-3">
                         <a 
                             href="checkout.php" 
-                            class="w-full py-4 px-6 rounded-xl bg-maroon-gradient hover:opacity-95 text-white font-bold text-sm tracking-wide shadow-lg shadow-maroon-900/20 transition-all flex items-center justify-center space-x-2 text-center"
+                            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#800020] to-[#4a0013] hover:opacity-95 text-white font-bold text-sm tracking-wide shadow-lg shadow-maroon-900/20 transition-all flex items-center justify-center space-x-2 text-center"
                         >
-                            <span>Proceed to Instant Checkout</span>
+                            <span>Proceed to Cash on Delivery</span>
                             <i class="fa-solid fa-arrow-right text-xs text-gold-400"></i>
                         </a>
                     </div>
@@ -231,12 +232,12 @@ $activeCoupon = $cart->getCoupon();
                 <!-- Trust Badges -->
                 <div class="bg-ivory-100/60 rounded-xl p-4 border border-ivory-200 text-xs text-gray-600 space-y-2">
                     <div class="flex items-center space-x-2">
-                        <i class="fa-solid fa-lock text-gold-600"></i>
-                        <span>Secure Checkout with Google Cloud Firestore sync</span>
+                        <i class="fa-solid fa-hand-holding-dollar text-gold-600"></i>
+                        <span>Zero upfront payment: Pay in cash or UPI when delivered</span>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <i class="fa-solid fa-truck text-gold-600"></i>
-                        <span>Dispatched within 24 hours from New Delhi Studio</span>
+                        <i class="fa-solid fa-envelope text-gold-600"></i>
+                        <span>Order details instantly dispatched to store administration</span>
                     </div>
                 </div>
             </div>
@@ -246,4 +247,3 @@ $activeCoupon = $cart->getCoupon();
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
-

@@ -1,11 +1,13 @@
 <?php
 /**
- * Process Order & Save to Google Cloud Firestore (or local fallback)
+ * Krira - Process Order, Save to Firestore & Email Admin
  */
 
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../includes/cart.php';
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/firestore.php';
+require_once __DIR__ . '/../includes/mailer.php';
 
 $cart = new Cart();
 $cartItems = $cart->getItems();
@@ -32,7 +34,7 @@ $city     = trim($_POST['city'] ?? '');
 $state    = trim($_POST['state'] ?? '');
 $pincode  = trim($_POST['pincode'] ?? '');
 $notes    = trim($_POST['notes'] ?? '');
-$paymentMethod = trim($_POST['payment_method'] ?? 'instant_checkout');
+$paymentMethod = 'Cash on Delivery (COD)';
 
 // Sanitize inputs for display/storage
 $name     = strip_tags($name);
@@ -51,26 +53,11 @@ if (empty($name) || empty($phone) || empty($address) || empty($city) || empty($p
     exit;
 }
 
-// -------------------------------------------------------------
-// PAYMENT GATEWAY INTEGRATION HOOK
-// -------------------------------------------------------------
-/**
- * TODO: Insert your Payment Gateway (Razorpay / Stripe / PhonePe / Paytm) here!
- * 
- * Example Razorpay flow:
- * if ($paymentMethod === 'online_razorpay') {
- *     $razorpayOrderId = $api->order->create([
- *         'receipt' => $orderId,
- *         'amount' => $totalAmount * 100, // in paise
- *         'currency' => 'INR'
- *     ]);
- *     // Redirect user or verify signature here.
- * }
- * 
- * For now, this is in 'Instant Auto-Purchase' mode as requested.
- * The order is immediately registered and marked as confirmed.
- */
-$paymentStatus = ($paymentMethod === 'cod') ? 'Cash on Delivery (Pending Delivery)' : 'Confirmed (Instant Purchase)';
+if (strlen($phone) < 10) {
+    $_SESSION['checkout_error'] = 'Please provide a valid 10-digit mobile number for courier delivery.';
+    header('Location: ../checkout.php');
+    exit;
+}
 
 // Calculate Financials
 $subtotal = $cart->getSubtotal();
@@ -79,10 +66,14 @@ $shipping = $cart->getShippingFee();
 $totalAmount = $cart->getTotal();
 $coupon = $cart->getCoupon();
 
-// Auto-generate Unique Order ID (e.g. SUHAAN-ORD-2026-A1B2)
-$orderId = 'SUHAAN-ORD-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+// Auto-generate Unique Order ID (e.g. KRIRA-ORD-20261104-A1B2)
+$orderId = 'KRIRA-ORD-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
 
-// Prepare item list for database
+// Check active logged in user
+$auth = new AuthService();
+$currentUser = $auth->getCurrentUser();
+
+// Prepare item list for database & email
 $formattedItems = [];
 foreach ($cartItems as $item) {
     $formattedItems[] = [
@@ -103,6 +94,7 @@ $orderPayload = [
     'order_id'       => $orderId,
     'status'         => 'Ordered',
     'created_at'     => date('c'),
+    'user_id'        => $currentUser['uid'] ?? 'guest',
     'customer_info'  => [
         'full_name'   => $name,
         'email'       => $email,
@@ -123,19 +115,24 @@ $orderPayload = [
         'coupon_applied' => $coupon ? $coupon['code'] : null
     ],
     'payment'        => [
-        'method' => $paymentMethod,
-        'status' => $paymentStatus
+        'method' => 'Cash on Delivery (COD)',
+        'status' => 'Pending Doorstep Payment'
     ]
 ];
 
-// Save to Firestore (or local JSON fallback)
+// 1. Save to Google Cloud Firestore (or local JSON fallback)
 $firestore = new FirestoreService();
 $saveResult = $firestore->createOrder($orderPayload);
+
+// 2. Automated Email Notification to singhchandini843@gmail.com
+$mailer = new OrderMailer();
+$mailResult = $mailer->sendOrderNotification($orderPayload);
 
 // Store last order in session for immediate receipt rendering
 $_SESSION['latest_order'] = $orderPayload;
 $_SESSION['latest_order_storage'] = $saveResult['mode'] ?? 'local_fallback';
 $_SESSION['latest_order_message'] = $saveResult['message'] ?? '';
+$_SESSION['latest_order_mail_status'] = $mailResult['message'] ?? '';
 
 // Empty Cart upon successful order placement
 $cart->clear();
@@ -143,4 +140,3 @@ $cart->clear();
 // Redirect to confirmation page
 header('Location: ../order-success.php?order_id=' . urlencode($orderId));
 exit;
-

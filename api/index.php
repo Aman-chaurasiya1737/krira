@@ -52,3 +52,4 @@ if (is_file($target)) {
 
 // Fallback to homepage
 require $rootDir . '/index.php';
+

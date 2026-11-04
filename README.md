@@ -1,21 +1,34 @@
-# Suhaan Ethnic Studio - Indian Ladies Suits E-Commerce Application
+# Krira - Indian Ethnic Couture & Contemporary Fashion
 
-A modern, responsive PHP e-commerce website designed specifically for selling Indian Ladies' Suits (Anarkali, Salwar Kameez, Sharara Sets, Kurti Sets, and Luxury Festive Wear).
+A modern, responsive PHP e-commerce website for Indian ethnic ladies' fashion (Flared Gown Suits, Straight Tunic Sets, Wide-Leg Palazzo Sets, Handcrafted Cotton Sets, and Luxury Evening Wear).
 
-Built with **vanilla PHP 8.x**, **Tailwind CSS**, and **Google Cloud Firestore (Firebase)** integration with instant auto-checkout and automated fallback local storage.
+Built with **vanilla PHP 8.x**, **Tailwind CSS**, **Google Cloud Firestore (Firebase)**, native customer authentication (Firebase Auth), **Cash on Delivery (COD)** checkout, and automated order email notifications dispatched directly to store management (**singhchandini843@gmail.com**).
 
 ---
 
-## ✨ Features
+## ✨ Features & Architecture
 
-- **Royal Indian Ethnic Theme:** Rich festive palette (Crimson Maroon `#800020`, Antique Gold `#d4af37`, Ivory `#fdfbf7`), elegant typography (*Playfair Display* & *Plus Jakarta Sans*), and responsive UI.
-- **Curated Indian Suits Catalog:** Verified high-resolution web fashion photography of Anarkalis, Pakistani Salwar suits, Haldi/Mehendi Shararas, and Lucknowi Chikankari sets.
-- **Interactive Product Details:** Image gallery with thumbnails, real-time size selection (XS to XXL), interactive size guide chart modal, fabric specifications, and quantity stepper.
-- **Session-based Shopping Bag:** Dynamic AJAX Add to Cart, quantity adjustment, subtotal calculations in Indian Rupees (₹), coupon system (`UTSAV20` for 20% off), and free shipping thresholds.
-- **Instant Checkout Flow:** Quick address & phone checkout form with auto-purchase logic, order ID generator, and printable confirmation invoice.
-- **Google Cloud Firestore Integration:** Uses native Firestore REST API with cURL. No Composer dependencies are strictly required to run immediately.
-- **Zero-Crash Fallback System:** Works out of the box even before you enter your Firebase credentials! Unconfigured runs safely store orders in `data/orders.json` and switch to live Firestore as soon as keys are entered.
-- **Payment Gateway Hook Ready:** Clean placeholder section in `actions/process-order.php` for plugging in Razorpay, Stripe, or PhonePe.
+- **Store Name:** **Krira** (Ethnic Couture)
+- **Royal Festive Theme:** Deep Crimson Maroon (`#800020`), Antique Gold (`#d4af37`), and Warm Ivory (`#fdfbf7`), styled with *Playfair Display* & *Plus Jakarta Sans*.
+- **Curated Catalog (All English):** 12 handcrafted Indian outfits named and described entirely in clear, elegant English (e.g. *Royal Crimson Embroidered Flared Gown Suit*, *Emerald Silk Straight-Cut Tunic & Trousers*, *Festive Marigold Tiered Palazzo Ensemble*, etc.).
+- **Customer Authentication:**
+  - `login.php` & `signup.php`
+  - Connected with **Firebase Auth REST API** (`krira-a93e7`) and local user fallback storage (`data/users.json`).
+  - Session-based user profile with auto-fill at checkout.
+- **Custom Cash on Delivery (COD) Checkout (`checkout.php`):**
+  - Customer provides their details: Full Name, 10-digit Phone, Email, Delivery Address, City, State, PIN Code.
+  - Payment is exclusively **Cash on Delivery (COD)** with zero convenience fees.
+- **Automated Email Notifications to `singhchandini843@gmail.com`:**
+  - Upon checkout, customer details (Name, Phone, Email, Address, Items ordered, and Total Amount) are compiled into a formatted HTML notification and emailed to the store administrator.
+  - Full dispatch history recorded in `data/mail_logs.json`.
+- **Google Cloud Firestore Database:**
+  - Connected to Firebase Project **`krira-a93e7`** (`config/firebase.php`).
+  - Orders stored in the `orders` collection via resilient cURL/stream REST requests.
+  - Zero-crash fallback storage (`data/orders.json`).
+- **Interactive Bag & Size Guide:**
+  - AJAX bag counter with size selection (XS to XXL), interactive size guide modal, quantity steppers, and coupon codes (`UTSAV20` for 20% off).
+- **Printable Invoices:**
+  - Single-click invoice download / print view on `order-success.php`.
 
 ---
 
@@ -23,130 +36,97 @@ Built with **vanilla PHP 8.x**, **Tailwind CSS**, and **Google Cloud Firestore (
 
 ```
 suhaan_php/
+├── api/
+│   └── index.php              # Vercel serverless function router bridge
 ├── config/
-│   ├── app.php                # General settings, store details, currency (₹)
-│   └── firebase.php           # Firebase Project ID & Web API Key credentials
+│   ├── app.php                # App branding (Krira), store info & currency (₹)
+│   ├── firebase.php           # Firebase Project ID (krira-a93e7) & API Key
+│   └── mail.php               # Automated email config for singhchandini843@gmail.com
 ├── includes/
-│   ├── header.php             # HTML head, Tailwind CDN, Google Fonts, FontAwesome
-│   ├── navbar.php             # Sticky ethnic header with live bag counter & category menu
-│   ├── footer.php             # Heritage footer, trust badges, policies & contact info
-│   ├── products_data.php      # Catalog of Indian ladies suits with images & specs
-│   ├── cart.php               # Session shopping cart logic, coupon calculations
-│   └── firestore.php          # Firestore REST API client & local JSON fallback
+│   ├── auth.php               # Firebase Auth REST API & local user manager
+│   ├── cart.php               # Session shopping cart logic & coupon calculator
+│   ├── firestore.php          # Firestore REST API client & fallback storage
+│   ├── footer.php             # Krira heritage footer, policies & contact info
+│   ├── header.php             # Head section, Tailwind CDN & Google fonts
+│   ├── mailer.php             # Order notification mailer & HTML generator
+│   ├── navbar.php             # Navigation with auth account dropdown & bag counter
+│   └── products_data.php      # 12 Indian outfits in all-English titles & descriptions
 ├── actions/
+│   ├── auth-actions.php       # Handles Login, Signup, and Logout
 │   ├── cart-actions.php       # AJAX handler for Add, Update, Remove, Coupon
-│   └── process-order.php      # Order processor, database recorder & cart reset
+│   └── process-order.php      # Order recorder, Firestore sync & email dispatch
 ├── data/
-│   └── orders.json            # Local fallback database file (auto-generated)
+│   ├── mail_logs.json         # Outgoing order email dispatch logs
+│   ├── orders.json            # Local orders fallback database
+│   └── users.json             # Local users fallback database
 ├── assets/
-│   ├── css/
-│   │   └── style.css          # Ethnic animations, gold gradients & print stylesheets
-│   └── js/
-│       └── main.js            # Toast notifications, gallery preview, quantity stepper
+│   ├── css/style.css          # Custom gold gradients & print stylesheets
+│   └── js/main.js             # Toast notifications & gallery zoom
+├── docs/
+│   └── index.html             # Interactive client-side demo for GitHub Pages
+├── cart.php                   # Shopping bag page
+├── checkout.php               # Custom delivery address & Cash on Delivery checkout
 ├── index.php                  # Homepage, festive hero banner, filterable catalog
-├── product.php                # Product detail page, size selector, gallery & specs
-├── cart.php                   # Shopping bag page with order calculation
-├── checkout.php               # Delivery details form & instant order placement
-├── order-success.php          # Order confirmation & printable invoice
-├── test-firebase.php          # Interactive Firebase connection diagnostic page
-└── README.md                  # Documentation & setup guide
+├── login.php                  # Customer login page
+├── logout.php                 # Customer logout redirect
+├── order-success.php          # Confirmation receipt & printable invoice
+├── product.php                # Product detail page, size selector & specifications
+├── signup.php                 # Customer registration page
+├── test-firebase.php          # Admin diagnostic tool for Firestore & Email test
+├── vercel.json                # Vercel deployment configuration
+└── README.md
 ```
 
 ---
 
-## 🚀 Quick Start (Running Locally)
+## 🚀 Running Locally
 
-You can launch the site immediately using PHP's built-in web server:
-
-1. Open PowerShell or Terminal in the project root:
-   ```powershell
-   cd c:\Users\aman1\Desktop\suhaan_php
-   ```
-
-2. Start the local PHP development server:
+1. Start PHP development server:
    ```powershell
    php -S localhost:8000
    ```
 
-3. Open your browser and navigate to:
-   ```
-   http://localhost:8000
-   ```
+2. Open your browser:
+   - **Storefront:** [http://localhost:8000](http://localhost:8000)
+   - **Login Page:** [http://localhost:8000/login.php](http://localhost:8000/login.php)
+   - **Diagnostics & Mail Tester:** [http://localhost:8000/test-firebase.php](http://localhost:8000/test-firebase.php)
 
 ---
 
-## 🔑 How to Connect Google Cloud Firestore (Firebase)
+## 📧 How Order Email Automation Works
 
-By default, the application runs in **Local Mock Fallback Mode** (`data/orders.json`), allowing you to test the complete browsing, adding to cart, checkout, and ordering experience right away.
+When a customer completes checkout on `checkout.php`, `actions/process-order.php` calls `OrderMailer`:
 
-To connect your real Firebase database:
+1. It compiles customer details:
+   - Name
+   - Mobile Number (with clickable `tel:` link)
+   - Email Address
+   - Full Delivery Address, City, State, PIN Code
+   - Ordered suits, selected sizes, quantities, and prices
+   - Total Amount to collect in **Cash on Delivery**
+2. It sends the notification to: **`singhchandini843@gmail.com`**.
+3. It appends the dispatch record to `data/mail_logs.json`.
+4. You can trigger a live test dispatch anytime from [http://localhost:8000/test-firebase.php](http://localhost:8000/test-firebase.php) by clicking **"Trigger Test Email Dispatch"**.
 
-1. Navigate to the [Firebase Console](https://console.firebase.google.com/) and create or select your project.
-2. Under **Build**, select **Firestore Database** and click **Create Database**.
-3. Choose your database location and start in **Test mode** (or configure security rules below).
-4. Go to **Project Settings** (gear icon in the top left) &rarr; **General** tab.
-5. Copy your **Project ID** and **Web API Key**.
-6. Open `config/firebase.php` and replace the placeholder values:
-   ```php
-   return [
-       'project_id' => 'your-actual-firebase-project-id',
-       'api_key'    => 'AIzaSyYourActualWebApiKeyHere',
-       'database_id' => '(default)',
-       'collections' => [
-           'orders'   => 'orders',
-           'products' => 'products',
-       ],
-       ...
-   ];
-   ```
-7. Visit `http://localhost:8000/test-firebase.php` in your browser and click **Execute Test Write** to verify the connection.
-
-### Recommended Firestore Security Rules (for testing):
-In your Firebase Console &rarr; Firestore Database &rarr; **Rules**:
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /orders/{orderId} {
-      allow read, write: if true;
-    }
-  }
-}
-```
+### What to Connect for Production Email Delivery:
+- **Default (PHP `mail()`):** Works on standard Linux web hosts (cPanel, Apache, Nginx) with sendmail configured.
+- **On Serverless/Cloud (Vercel, Render):** Serverless platforms do not run a local sendmail MTA server. For 100% reliable inbox delivery in cloud serverless environments:
+  1. Create a free account on [Resend](https://resend.com) (free 3,000 emails/month).
+  2. Copy your API Key (e.g. `re_12345...`).
+  3. Paste it in `config/mail.php` under `'resend_api_key' => 're_...'`.
+  4. Resend delivers straight to Gmail inbox within 2 seconds.
 
 ---
 
-## 💳 Integrating a Payment Gateway (Razorpay / Stripe)
+## 🔑 Firebase Connection Details
 
-When you are ready to plug in a payment gateway:
+The project is connected to:
+- **Project ID:** `krira-a93e7`
+- **Web API Key:** `AIzaSyCC7jajAUdmQQ6c9qrsdMuM70ep_WMh_JM`
+- **Auth Domain:** `krira-a93e7.firebaseapp.com`
+- **Storage Bucket:** `krira-a93e7.firebasestorage.app`
 
-1. Open `actions/process-order.php`.
-2. Locate the designated block:
-   ```php
-   // -------------------------------------------------------------
-   // PAYMENT GATEWAY INTEGRATION HOOK
-   // -------------------------------------------------------------
-   /**
-    * TODO: Insert your Payment Gateway (Razorpay / Stripe / PhonePe) here!
-    */
-   ```
-3. Initialize your gateway SDK or API request (e.g., create a Razorpay Order ID for amount `totalAmount * 100`).
-4. Upon successful payment callback or webhook verification, update `$orderPayload['payment']['status'] = 'Paid'` before calling `$firestore->createOrder($orderPayload)`.
-
----
-
-## 🎁 Demo Coupon Codes Included
-
-- **`UTSAV20`** &rarr; 20% discount on order subtotal
-- **`SUHAAN500`** &rarr; Flat ₹500 discount on order subtotal
-
----
-
-## 📱 Browser & Device Support
-
-Fully responsive and tested for:
-- Desktop (1920x1080, 1440x900)
-- Tablets (iPad, Android tablets)
-- Mobile devices (iOS Safari, Android Chrome)
-- Print stylesheet enabled for one-click invoice generation.
-
+### Firebase Console Setup:
+1. In your [Firebase Console](https://console.firebase.google.com/), open project **krira-a93e7**.
+2. Under **Build &rarr; Firestore Database**, ensure your database is created.
+3. Under **Build &rarr; Authentication**, click **Get Started** and enable **Email/Password** provider if you want cloud account sync.

@@ -1,8 +1,10 @@
 <?php
 /**
- * Suhaan Ethnic Studio - Homepage & Catalog
+ * Krira - Homepage & Indian Ethnic Suits Catalog
  */
-$pageTitle = 'Suhaan Ethnic Studio | Royal Indian Ladies Suits & Ethnic Wear';
+
+require_once __DIR__ . '/config/app.php';
+$pageTitle = APP_NAME . ' | ' . APP_TAGLINE;
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
 require_once __DIR__ . '/includes/products_data.php';
@@ -15,7 +17,7 @@ $selectedCategory = $_GET['category'] ?? 'All';
 $searchQuery = trim($_GET['search'] ?? '');
 $sortBy = $_GET['sort'] ?? 'default';
 
-// Filter by category
+// Filter by category and search term
 $filteredProducts = array_filter($allProducts, function($p) use ($selectedCategory, $searchQuery) {
     $matchesCategory = ($selectedCategory === 'All' || $p['category'] === $selectedCategory);
     
@@ -25,6 +27,7 @@ $filteredProducts = array_filter($allProducts, function($p) use ($selectedCatego
         $matchesSearch = (strpos(strtolower($p['name']), $q) !== false) 
                       || (strpos(strtolower($p['fabric']), $q) !== false)
                       || (strpos(strtolower($p['work']), $q) !== false)
+                      || (strpos(strtolower($p['description']), $q) !== false)
                       || (strpos(strtolower($p['category']), $q) !== false);
     }
 
@@ -55,50 +58,50 @@ if ($sortBy === 'price_asc') {
                 <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs tracking-wider uppercase font-semibold">
                     <span>👑 Heritage Craftsmanship</span>
                     <span>•</span>
-                    <span>New Festive 2026 Collection</span>
+                    <span>Festive 2026 Collection</span>
                 </div>
                 
                 <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight text-ivory-50">
-                    Elegance Woven in <span class="text-gold-gradient italic">Royal Indian</span> Traditions
+                    Elegance Woven in <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 italic">Royal Indian</span> Traditions
                 </h1>
                 
                 <p class="text-ivory-200/90 text-base sm:text-lg max-w-2xl leading-relaxed">
-                    Discover handcrafted Anarkalis, authentic Pakistani Salwar suits, flowy festive Shararas, and luxurious Chanderi silk ensembles curated for modern royalty.
+                    Discover handcrafted flared evening gowns, pure Chanderi silk straight tunics, flowy festive palazzo ensembles, and luxurious woven brocade sets curated by Krira.
                 </p>
 
                 <div class="pt-4 flex flex-wrap gap-4 justify-center lg:justify-start">
-                    <a href="#catalog" class="px-8 py-3.5 rounded-full bg-gold-gradient text-maroon-950 font-bold text-sm tracking-wide shadow-lg hover:shadow-gold-500/20 hover:scale-105 transition-all duration-300 flex items-center space-x-2">
-                        <span>Explore Suits Collection</span>
+                    <a href="#catalog" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-600 text-maroon-950 font-bold text-sm tracking-wide shadow-lg hover:scale-105 transition-all duration-300 flex items-center space-x-2">
+                        <span>Explore Ensembles</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </a>
-                    <a href="index.php?category=<?= urlencode('Anarkali Suits') ?>" class="px-7 py-3.5 rounded-full border border-gold-500/50 text-gold-300 font-semibold text-sm hover:bg-gold-500/10 transition-all">
-                        Anarkali Specials
+                    <a href="index.php?category=<?= urlencode('Flared Gown Suits') ?>" class="px-7 py-3.5 rounded-full border border-gold-500/50 text-gold-300 font-semibold text-sm hover:bg-gold-500/10 transition-all">
+                        Flared Gown Specials
                     </a>
                 </div>
 
                 <div class="pt-6 grid grid-cols-3 gap-4 border-t border-white/10 max-w-lg mx-auto lg:mx-0 text-center">
                     <div>
-                        <div class="font-serif text-2xl font-bold text-gold-400">100+</div>
-                        <div class="text-[11px] text-ivory-300 uppercase tracking-wider">Designer Suits</div>
+                        <div class="font-serif text-2xl font-bold text-gold-400">12+</div>
+                        <div class="text-[11px] text-ivory-300 uppercase tracking-wider">Designer Outfits</div>
                     </div>
                     <div>
                         <div class="font-serif text-2xl font-bold text-gold-400">4.9 ★</div>
-                        <div class="text-[11px] text-ivory-300 uppercase tracking-wider">Customer Love</div>
+                        <div class="text-[11px] text-ivory-300 uppercase tracking-wider">Customer Rating</div>
                     </div>
                     <div>
-                        <div class="font-serif text-2xl font-bold text-gold-400">Fast</div>
-                        <div class="text-[11px] text-ivory-300 uppercase tracking-wider">Pan-India Delivery</div>
+                        <div class="font-serif text-2xl font-bold text-emerald-400">COD</div>
+                        <div class="text-[11px] text-ivory-300 uppercase tracking-wider">Cash on Delivery</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Hero Visual Cards Carousel/Showcase -->
+            <!-- Hero Visual Card Showcase -->
             <div class="lg:col-span-5 relative">
                 <div class="relative mx-auto max-w-sm">
                     <div class="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-gold-500/40 bg-maroon-900 group">
                         <img 
                             src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80" 
-                            alt="Royal Crimson Anarkali Suit" 
+                            alt="Royal Crimson Embroidered Flared Gown Suit" 
                             class="w-full h-[480px] object-cover object-top group-hover:scale-105 transition-transform duration-700"
                         >
                         <div class="absolute inset-0 bg-gradient-to-t from-maroon-950 via-transparent to-transparent opacity-80"></div>
@@ -106,8 +109,8 @@ if ($sortBy === 'price_asc') {
                             <span class="inline-block px-2.5 py-0.5 rounded bg-gold-500 text-maroon-950 text-[10px] font-bold uppercase tracking-wider">
                                 Featured Festive Look
                             </span>
-                            <h3 class="font-serif text-xl font-bold">Royal Crimson Velvet Anarkali</h3>
-                            <p class="text-xs text-ivory-200">Micro Velvet • Zari Handwork • Organza Dupatta</p>
+                            <h3 class="font-serif text-xl font-bold">Royal Crimson Flared Gown</h3>
+                            <p class="text-xs text-ivory-200">Micro Velvet • Gold Cord Handwork • Sheer Scarf</p>
                             <div class="flex items-center justify-between pt-2">
                                 <span class="font-serif text-lg font-bold text-gold-400">₹3,999 <span class="line-through text-xs text-gray-400">₹7,999</span></span>
                                 <a href="product.php?id=1" class="text-xs font-semibold underline text-gold-300 hover:text-white">View Details →</a>
@@ -118,11 +121,11 @@ if ($sortBy === 'price_asc') {
                     <!-- Decorative floating pill badge -->
                     <div class="absolute -bottom-4 -left-6 bg-white text-gray-800 px-4 py-3 rounded-xl shadow-xl flex items-center space-x-3 border border-gold-200">
                         <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-sparkles"></i>
+                            <i class="fa-solid fa-truck-fast"></i>
                         </div>
                         <div>
-                            <div class="text-xs font-bold">Ready to Ship</div>
-                            <div class="text-[11px] text-gray-500">Dispatch in 24 Hours</div>
+                            <div class="text-xs font-bold">Free COD Shipping</div>
+                            <div class="text-[11px] text-gray-500">Pay When Delivered</div>
                         </div>
                     </div>
                 </div>
@@ -136,9 +139,9 @@ if ($sortBy === 'price_asc') {
 <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6">
     <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-ivory-200 pb-6 gap-4">
         <div>
-            <div class="text-xs font-bold text-gold-600 uppercase tracking-widest mb-1">Authentic Ethnic Wear</div>
+            <span class="text-xs font-bold text-gold-600 uppercase tracking-widest mb-1 block">Authentic Ethnic Wear</span>
             <h2 class="font-serif text-3xl font-bold text-maroon-900">
-                <?= htmlspecialchars($categories[$selectedCategory] ?? 'Handcrafted Ladies Suits') ?>
+                <?= htmlspecialchars($categories[$selectedCategory] ?? 'Handcrafted Ladies Ensembles') ?>
             </h2>
             <?php if (!empty($searchQuery)): ?>
                 <p class="text-sm text-gray-600 mt-1">
@@ -163,7 +166,7 @@ if ($sortBy === 'price_asc') {
         </div>
     </div>
 
-    <!-- Category filter pills -->
+    <!-- Category filter pills (All English) -->
     <div class="flex items-center space-x-2 overflow-x-auto py-4 scrollbar-none">
         <?php foreach ($categories as $catKey => $catLabel): ?>
             <a 
@@ -183,9 +186,9 @@ if ($sortBy === 'price_asc') {
             <div class="w-16 h-16 mx-auto rounded-full bg-ivory-100 text-maroon-800 flex items-center justify-center text-2xl mb-4">
                 <i class="fa-solid fa-vest-patches"></i>
             </div>
-            <h3 class="font-serif text-xl font-bold text-gray-800">No suits found</h3>
+            <h3 class="font-serif text-xl font-bold text-gray-800">No ensembles found</h3>
             <p class="text-gray-500 text-sm mt-1">We couldn't find any designs matching your criteria.</p>
-            <a href="index.php" class="inline-block mt-4 px-6 py-2 rounded-full bg-maroon-800 text-white text-xs font-semibold">View All Suits</a>
+            <a href="index.php" class="inline-block mt-4 px-6 py-2 rounded-full bg-maroon-800 text-white text-xs font-semibold">View All Ensembles</a>
         </div>
     <?php else: ?>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
@@ -196,7 +199,7 @@ if ($sortBy === 'price_asc') {
                     <div class="relative">
                         <!-- Badge -->
                         <?php if (!empty($product['badge'])): ?>
-                            <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider shadow-sm <?= ($product['badge'] === 'Bestseller') ? 'bg-gold-500 text-maroon-950' : 'bg-maroon-800 text-white' ?>">
+                            <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider shadow-sm <?= ($product['badge'] === 'Bestseller' || $product['badge'] === 'Luxury Royal') ? 'bg-gold-500 text-maroon-950' : 'bg-maroon-800 text-white' ?>">
                                 <?= htmlspecialchars($product['badge']) ?>
                             </span>
                         <?php endif; ?>
@@ -226,7 +229,7 @@ if ($sortBy === 'price_asc') {
                                 <span><?= htmlspecialchars($product['fabric']) ?></span>
                             </div>
 
-                            <!-- Title -->
+                            <!-- Title (English) -->
                             <h3 class="font-serif font-bold text-base text-gray-900 group-hover:text-maroon-800 transition-colors line-clamp-1 mb-2">
                                 <a href="product.php?id=<?= $product['id'] ?>">
                                     <?= htmlspecialchars($product['name']) ?>
@@ -295,9 +298,9 @@ if ($sortBy === 'price_asc') {
 <section class="bg-ivory-100 border-t border-b border-ivory-200 py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-12">
-            <span class="text-xs font-bold text-gold-700 uppercase tracking-widest">Crafted With Perfection</span>
-            <h2 class="font-serif text-3xl font-bold text-maroon-900 mt-1">Why Indian Women Choose Suhaan</h2>
-            <p class="text-sm text-gray-600 mt-2">Every stitch celebrates century-old artisanal heritage, sourced directly from handloom clusters across India.</p>
+            <span class="text-xs font-bold text-gold-700 uppercase tracking-widest">Tailored With Perfection</span>
+            <h2 class="font-serif text-3xl font-bold text-maroon-900 mt-1">Why Discerning Women Choose Krira</h2>
+            <p class="text-sm text-gray-600 mt-2">Every piece honors Indian artisanal craftsmanship, tailored for modern style and effortless comfort.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -305,27 +308,27 @@ if ($sortBy === 'price_asc') {
                 <div class="w-12 h-12 rounded-xl bg-maroon-50 text-maroon-800 flex items-center justify-center text-xl mb-4">
                     <i class="fa-solid fa-gem text-gold-600"></i>
                 </div>
-                <h3 class="font-serif font-bold text-lg text-gray-900 mb-2">Authentic Zari & Gotta Work</h3>
+                <h3 class="font-serif font-bold text-lg text-gray-900 mb-2">Artisan Embroidery</h3>
                 <p class="text-xs text-gray-600 leading-relaxed">
-                    Genuine hand-detailing crafted by generational artisans from Jaipur, Lucknow, and Varanasi. No cheap prints.
+                    Genuine hand-detailing and metallic embroidery crafted by skilled artisans from handloom clusters across India.
                 </p>
             </div>
             <div class="bg-white p-6 rounded-2xl border border-ivory-200 shadow-sm">
                 <div class="w-12 h-12 rounded-xl bg-maroon-50 text-maroon-800 flex items-center justify-center text-xl mb-4">
-                    <i class="fa-solid fa-ruler-combined text-gold-600"></i>
+                    <i class="fa-solid fa-hand-holding-dollar text-gold-600"></i>
                 </div>
-                <h3 class="font-serif font-bold text-lg text-gray-900 mb-2">Tailored Comfort Fit</h3>
+                <h3 class="font-serif font-bold text-lg text-gray-900 mb-2">Zero-Risk Cash on Delivery</h3>
                 <p class="text-xs text-gray-600 leading-relaxed">
-                    Designed with generous margins, breathable inner linings, and tailored silhouettes for long festive celebrations.
+                    Order with total confidence. Pay in cash or UPI only after the package safely arrives at your doorstep.
                 </p>
             </div>
             <div class="bg-white p-6 rounded-2xl border border-ivory-200 shadow-sm">
                 <div class="w-12 h-12 rounded-xl bg-maroon-50 text-maroon-800 flex items-center justify-center text-xl mb-4">
                     <i class="fa-solid fa-cloud-bolt text-gold-600"></i>
                 </div>
-                <h3 class="font-serif font-bold text-lg text-gray-900 mb-2">Instant Order Processing</h3>
+                <h3 class="font-serif font-bold text-lg text-gray-900 mb-2">Google Cloud Connected</h3>
                 <p class="text-xs text-gray-600 leading-relaxed">
-                    Backed by Google Cloud Firestore database sync for seamless order tracking and instant order status confirmations.
+                    Connected live with Google Cloud Firestore database for real-time order tracking and automated dispatch notifications.
                 </p>
             </div>
         </div>
@@ -333,4 +336,3 @@ if ($sortBy === 'price_asc') {
 </section>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
-

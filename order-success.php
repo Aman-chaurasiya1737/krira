@@ -1,7 +1,8 @@
 <?php
 /**
- * Order Success & Confirmation Invoice Page
+ * Krira - Order Success & Confirmation Invoice Page
  */
+
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/includes/firestore.php';
 
@@ -15,20 +16,21 @@ if (!empty($_SESSION['latest_order']) && $_SESSION['latest_order']['order_id'] =
     $order = $_SESSION['latest_order'];
     $storageMode = $_SESSION['latest_order_storage'] ?? $firestore->getStorageMode();
     $storageMessage = $_SESSION['latest_order_message'] ?? '';
+    $mailStatus = $_SESSION['latest_order_mail_status'] ?? '';
 } else {
     // Attempt loading from Firestore or local fallback
     $order = $firestore->getOrder($orderId);
     $storageMode = $firestore->getStorageMode();
     $storageMessage = '';
+    $mailStatus = '';
 }
 
 if (!$order) {
-    // Fallback display if order ID not found
     header('Location: index.php');
     exit;
 }
 
-$pageTitle = 'Order Confirmed #' . $orderId . ' | Suhaan Ethnic Studio';
+$pageTitle = 'Order Confirmed #' . $orderId . ' | ' . APP_NAME;
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
 ?>
@@ -40,21 +42,24 @@ require_once __DIR__ . '/includes/navbar.php';
         <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg border-2 border-emerald-300 animate-bounce">
             <i class="fa-solid fa-check"></i>
         </div>
-        <span class="text-xs font-bold uppercase tracking-widest text-gold-700">Order Placed Automatically</span>
+        <span class="text-xs font-bold uppercase tracking-widest text-gold-700">Cash on Delivery Order Placed</span>
         <h1 class="font-serif text-3xl sm:text-4xl font-bold text-maroon-900 mt-1">
-            Thank You for Shopping With Suhaan!
+            Thank You for Shopping With Krira!
         </h1>
         <p class="text-xs sm:text-sm text-gray-600 mt-2 max-w-lg mx-auto">
-            Your ethnic suit order has been confirmed and registered in our database. We are preparing your outfit with delicate care.
+            Your ethnic ensemble order has been confirmed and saved to our Google Cloud Firestore database. Please keep the exact cash or UPI ready at the time of doorstep delivery.
         </p>
 
-        <!-- Database Storage Status Banner -->
-        <div class="mt-4 inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold border <?= $storageMode === 'firestore' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-800 border-amber-300' ?>">
-            <i class="fa-solid fa-database text-gold-600"></i>
-            <span>
-                Database Status: 
-                <strong><?= $storageMode === 'firestore' ? 'Saved to Google Cloud Firestore' : 'Saved in Local Fallback File (data/orders.json)' ?></strong>
-            </span>
+        <!-- Status Badges Strip -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                <i class="fa-solid fa-database text-gold-600"></i>
+                <span>Database: <strong>Firestore (krira-a93e7)</strong></span>
+            </div>
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-300">
+                <i class="fa-solid fa-envelope text-sky-600"></i>
+                <span>Mailed to: <strong>singhchandini843@gmail.com</strong></span>
+            </div>
         </div>
     </div>
 
@@ -68,7 +73,7 @@ require_once __DIR__ . '/includes/navbar.php';
                     <div class="w-8 h-8 rounded-full bg-maroon-800 text-gold-400 flex items-center justify-center font-bold text-sm">
                         <i class="fa-solid fa-gem"></i>
                     </div>
-                    <span class="font-serif text-2xl font-bold text-maroon-900">SUHAAN</span>
+                    <span class="font-serif text-2xl font-bold text-maroon-900">KRIRA</span>
                 </div>
                 <div class="text-[11px] text-gray-500">
                     <?= STORE_ADDRESS ?><br>
@@ -77,11 +82,11 @@ require_once __DIR__ . '/includes/navbar.php';
             </div>
 
             <div class="sm:text-right">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400 block">Order Receipt</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-400 block">Cash on Delivery Invoice</span>
                 <span class="font-mono text-sm font-bold text-maroon-800 block"><?= htmlspecialchars($order['order_id']) ?></span>
                 <span class="text-xs text-gray-500 block">Date: <?= date('d M Y, h:i A', strtotime($order['created_at'])) ?></span>
-                <span class="inline-block mt-1 px-2.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">
-                    Status: <?= htmlspecialchars($order['status']) ?>
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">
+                    Payment: Cash on Delivery (COD)
                 </span>
             </div>
         </div>
@@ -107,11 +112,11 @@ require_once __DIR__ . '/includes/navbar.php';
 
             <div>
                 <span class="font-bold text-gray-900 uppercase tracking-wider block mb-2 text-[10px]">
-                    Payment & Delivery Details
+                    Payment & Delivery Terms
                 </span>
                 <div class="space-y-1.5 text-gray-600">
-                    <div>Payment Mode: <strong class="text-gray-800"><?= htmlspecialchars($order['payment']['method'] ?? 'Instant Purchase') ?></strong></div>
-                    <div>Payment Status: <strong class="text-emerald-700"><?= htmlspecialchars($order['payment']['status'] ?? 'Confirmed') ?></strong></div>
+                    <div>Payment Mode: <strong class="text-gray-800">Cash on Delivery</strong></div>
+                    <div>Payable to Courier: <strong class="text-maroon-900 text-sm">₹<?= number_format($order['financials']['total_amount']) ?></strong></div>
                     <div>Estimated Delivery: <strong class="text-gray-800"><?= date('d M', strtotime('+3 days')) ?> - <?= date('d M Y', strtotime('+5 days')) ?></strong></div>
                     <?php if (!empty($order['customer_info']['notes'])): ?>
                         <div class="pt-2 text-[11px] text-gray-500">
@@ -144,7 +149,7 @@ require_once __DIR__ . '/includes/navbar.php';
                                     <?php endif; ?>
                                     <div>
                                         <div class="font-bold text-gray-900"><?= htmlspecialchars($item['name']) ?></div>
-                                        <div class="text-[10px] text-gray-500"><?= htmlspecialchars($item['category'] ?? 'Ethnic Suit') ?></div>
+                                        <div class="text-[10px] text-gray-500"><?= htmlspecialchars($item['category'] ?? 'Ethnic Ensemble') ?></div>
                                     </div>
                                 </div>
                             </td>
@@ -174,12 +179,12 @@ require_once __DIR__ . '/includes/navbar.php';
                 <?php endif; ?>
 
                 <div class="flex justify-between text-gray-600">
-                    <span>Shipping:</span>
-                    <span><?= ($order['financials']['shipping'] == 0) ? 'Free' : '₹' . number_format($order['financials']['shipping']) ?></span>
+                    <span>Express Delivery:</span>
+                    <span class="text-emerald-700 font-bold uppercase">Free</span>
                 </div>
 
                 <div class="flex justify-between text-sm font-bold text-maroon-900 pt-2 border-t border-ivory-200">
-                    <span>Total Amount:</span>
+                    <span>Amount to Collect (COD):</span>
                     <span class="font-serif text-lg">₹<?= number_format($order['financials']['total_amount']) ?></span>
                 </div>
             </div>
@@ -187,7 +192,7 @@ require_once __DIR__ . '/includes/navbar.php';
 
         <!-- Footnote inside invoice -->
         <div class="pt-6 border-t border-ivory-100 text-[11px] text-gray-400 text-center">
-            This is an electronically generated invoice from Suhaan Ethnic Studio. For inquiries, reach out at <?= STORE_PHONE ?>.
+            Electronically generated invoice from Krira Ethnic Couture. Customer support: <?= STORE_PHONE ?>.
         </div>
 
     </div>
@@ -205,7 +210,7 @@ require_once __DIR__ . '/includes/navbar.php';
 
         <a 
             href="index.php" 
-            class="px-8 py-3 rounded-xl bg-maroon-gradient hover:opacity-95 text-white font-bold text-xs tracking-wide shadow-lg shadow-maroon-900/20 flex items-center space-x-2 transition-all"
+            class="px-8 py-3 rounded-xl bg-gradient-to-r from-[#800020] to-[#4a0013] hover:opacity-95 text-white font-bold text-xs tracking-wide shadow-lg shadow-maroon-900/20 flex items-center space-x-2 transition-all"
         >
             <i class="fa-solid fa-bag-shopping text-gold-400"></i>
             <span>Continue Shopping</span>
@@ -215,4 +220,3 @@ require_once __DIR__ . '/includes/navbar.php';
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
-

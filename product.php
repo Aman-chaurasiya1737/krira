@@ -1,7 +1,8 @@
 <?php
 /**
- * Product Detail Page
+ * Krira - Product Details Page
  */
+
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/includes/products_data.php';
 
@@ -13,7 +14,7 @@ if (!$product) {
     exit;
 }
 
-$pageTitle = $product['name'] . ' | Suhaan Ethnic Studio';
+$pageTitle = $product['name'] . ' | ' . APP_NAME;
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
 
@@ -91,11 +92,11 @@ if (empty($relatedProducts)) {
                     </span>
                     <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full flex items-center">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
-                        Ready to Ship
+                        Cash on Delivery Available
                     </span>
                 </div>
 
-                <!-- Product Name -->
+                <!-- Product Name (English) -->
                 <h1 class="font-serif text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-3">
                     <?= htmlspecialchars($product['name']) ?>
                 </h1>
@@ -108,7 +109,7 @@ if (empty($relatedProducts)) {
                     </div>
                     <span class="text-xs text-gray-500">Based on <?= $product['reviews_count'] ?> verified buyers</span>
                     <span class="text-gray-300">•</span>
-                    <span class="text-xs text-emerald-600 font-semibold">SKU: SUH-<?= str_pad($product['id'], 4, '0', STR_PAD_LEFT) ?></span>
+                    <span class="text-xs text-emerald-600 font-semibold">SKU: KRI-<?= str_pad($product['id'], 4, '0', STR_PAD_LEFT) ?></span>
                 </div>
 
                 <!-- Price Box -->
@@ -124,10 +125,10 @@ if (empty($relatedProducts)) {
                             <?= $product['discount'] ?>% OFF (Festive Special)
                         </span>
                     </div>
-                    <p class="text-[11px] text-gray-500 mt-1">Inclusive of all taxes. Free shipping on this piece.</p>
+                    <p class="text-[11px] text-gray-500 mt-1">Inclusive of all taxes. Free Cash on Delivery shipping across India.</p>
                 </div>
 
-                <!-- Description -->
+                <!-- Description (English) -->
                 <p class="text-sm text-gray-700 leading-relaxed mb-6">
                     <?= htmlspecialchars($product['description']) ?>
                 </p>
@@ -172,7 +173,7 @@ if (empty($relatedProducts)) {
                         </div>
                     </div>
 
-                    <!-- Dual CTAs: Add to Bag & Instant Buy Now -->
+                    <!-- Dual CTAs: Add to Bag & Buy Now (COD) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                         <!-- Add to Bag (AJAX) -->
                         <button 
@@ -185,20 +186,20 @@ if (empty($relatedProducts)) {
                             <span>Add to Bag</span>
                         </button>
 
-                        <!-- Buy Now (Direct to Checkout) -->
+                        <!-- Buy Now (Direct to COD Checkout) -->
                         <button 
                             type="button" 
                             id="btn-buy-now"
-                            class="w-full py-4 px-6 rounded-xl bg-maroon-gradient hover:opacity-95 text-white font-bold text-sm tracking-wide shadow-lg hover:shadow-maroon-900/30 transition-all flex items-center justify-center space-x-2"
+                            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#800020] to-[#4a0013] hover:opacity-95 text-white font-bold text-sm tracking-wide shadow-lg hover:shadow-maroon-900/30 transition-all flex items-center justify-center space-x-2"
                             onclick="submitProductAddToCart(true)"
                         >
                             <i class="fa-solid fa-bolt text-gold-400"></i>
-                            <span>Buy Now (Instant Checkout)</span>
+                            <span>Buy Now (Cash on Delivery)</span>
                         </button>
                     </div>
                 </form>
 
-                <!-- Fabric & Craftsmanship Highlights Accordion/Grid -->
+                <!-- Fabric & Craftsmanship Highlights Grid -->
                 <div class="mt-8 border-t border-ivory-200 pt-6 space-y-4">
                     <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider">Garment Details & Specifications</h3>
                     
@@ -247,9 +248,9 @@ if (empty($relatedProducts)) {
     <div class="flex items-center justify-between mb-8">
         <div>
             <span class="text-xs font-bold text-gold-600 uppercase tracking-widest">More Suggestions</span>
-            <h2 class="font-serif text-2xl font-bold text-maroon-900">Similar Festive Suits</h2>
+            <h2 class="font-serif text-2xl font-bold text-maroon-900">Similar Festive Ensembles</h2>
         </div>
-        <a href="index.php" class="text-xs font-bold text-maroon-800 hover:underline">View All Collection →</a>
+        <a href="index.php" class="text-xs font-bold text-maroon-800 hover:underline">View All Collections →</a>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -277,7 +278,7 @@ if (empty($relatedProducts)) {
 <div id="size-guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-ivory-200">
         <div class="flex items-center justify-between border-b pb-4 mb-4">
-            <h3 class="font-serif text-lg font-bold text-maroon-900">Suhaan Ethnic Standard Size Guide (Inches)</h3>
+            <h3 class="font-serif text-lg font-bold text-maroon-900">Krira Standard Size Guide (Inches)</h3>
             <button type="button" onclick="document.getElementById('size-guide-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-800 text-lg">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -290,7 +291,7 @@ if (empty($relatedProducts)) {
                         <th class="p-2.5">Bust (in)</th>
                         <th class="p-2.5">Waist (in)</th>
                         <th class="p-2.5">Hip (in)</th>
-                        <th class="p-2.5">Kurta Length (in)</th>
+                        <th class="p-2.5">Length (in)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -304,7 +305,7 @@ if (empty($relatedProducts)) {
             </table>
         </div>
         <p class="text-[11px] text-gray-500 mt-4 leading-relaxed">
-            * All measurements are body measurements in inches. All our suits come with a 2-inch extra margin inside for easy alterations.
+            * All measurements are body measurements in inches. All Krira ensembles come with a 2-inch extra inner margin for easy alteration.
         </p>
     </div>
 </div>
@@ -379,4 +380,3 @@ async function submitProductAddToCart(redirectToCheckout = false) {
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
-

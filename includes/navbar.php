@@ -1,14 +1,20 @@
 <?php
 /**
- * Navigation Bar Include
+ * Krira - Navigation Bar Include
  */
+
+require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/auth.php';
+
 $currentCategory = $_GET['category'] ?? 'All';
+$auth = new AuthService();
+$currentUser = $auth->getCurrentUser();
 ?>
 
 <!-- Announcement Strip -->
 <div class="bg-maroon-900 text-ivory-100 text-xs py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center space-x-2 border-b border-gold-500/30">
     <span class="text-gold-400"><i class="fa-solid fa-sparkles"></i></span>
-    <span><strong>FESTIVE UTSAV SALE:</strong> Use coupon code <strong class="bg-gold-500 text-maroon-950 px-2 py-0.5 rounded text-[11px] font-bold">UTSAV20</strong> for 20% OFF | Free Shipping Across India</span>
+    <span><strong>FESTIVE UTSAV SALE:</strong> Use coupon code <strong class="bg-gold-500 text-maroon-950 px-2 py-0.5 rounded text-[11px] font-bold">UTSAV20</strong> for 20% OFF | Free Cash on Delivery Across India</span>
 </div>
 
 <!-- Main Header -->
@@ -21,14 +27,14 @@ $currentCategory = $_GET['category'] ?? 'All';
                 <i class="fa-solid fa-bars text-xl"></i>
             </button>
 
-            <!-- Brand Logo -->
+            <!-- Brand Logo: KRIRA -->
             <a href="index.php" class="flex items-center space-x-3 group">
-                <div class="w-11 h-11 rounded-full bg-maroon-gradient flex items-center justify-center shadow-md text-gold-400 group-hover:scale-105 transition-transform duration-300">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#800020] to-[#4a0013] flex items-center justify-center shadow-md text-gold-400 group-hover:scale-105 transition-transform duration-300">
                     <i class="fa-solid fa-gem text-lg"></i>
                 </div>
                 <div class="flex flex-col">
-                    <span class="font-serif text-2xl font-bold tracking-tight text-maroon-900 group-hover:text-maroon-700 transition-colors">
-                        SUHAAN
+                    <span class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-maroon-900 group-hover:text-maroon-700 transition-colors">
+                        KRIRA
                     </span>
                     <span class="text-[10px] tracking-widest uppercase font-semibold text-gold-600 -mt-1">
                         Ethnic Couture
@@ -43,7 +49,7 @@ $currentCategory = $_GET['category'] ?? 'All';
                         type="text" 
                         name="search" 
                         value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
-                        placeholder="Search Anarkali, Sharara, Silk Salwar Suits..." 
+                        placeholder="Search flared gowns, silk tunics, palazzo suits..." 
                         class="w-full pl-10 pr-4 py-2 text-sm bg-ivory-100/80 border border-ivory-300 rounded-full focus:outline-none focus:ring-2 focus:ring-maroon-800 focus:bg-white transition-all placeholder:text-gray-400"
                     >
                     <span class="absolute left-3.5 top-2.5 text-gray-400">
@@ -52,18 +58,43 @@ $currentCategory = $_GET['category'] ?? 'All';
                 </form>
             </div>
 
-            <!-- Right Action Icons & Database Status -->
-            <div class="flex items-center space-x-4 sm:space-x-6">
-                <!-- Database Pill / Indicator -->
-                <a href="test-firebase.php" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium border <?= $storageMode === 'firestore' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-amber-50 text-amber-700 border-amber-300' ?>" title="Database Connection Status">
-                    <span class="w-2 h-2 rounded-full <?= $storageMode === 'firestore' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' ?>"></span>
-                    <span><?= $storageMode === 'firestore' ? 'Firestore Connected' : 'DB: Local Mock' ?></span>
-                </a>
-
-                <!-- Wishlist link (visual cue) -->
-                <a href="index.php" class="hidden sm:flex text-gray-600 hover:text-maroon-800 transition-colors p-2" title="Wishlist">
-                    <i class="fa-regular fa-heart text-lg"></i>
-                </a>
+            <!-- Right Action Icons: Auth & Cart -->
+            <div class="flex items-center space-x-3 sm:space-x-5">
+                
+                <!-- Authentication Status -->
+                <?php if ($currentUser): ?>
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 text-xs font-semibold text-maroon-900 bg-ivory-100/80 px-3 py-1.5 rounded-full border border-ivory-300 hover:bg-ivory-200 transition-colors">
+                            <span class="w-6 h-6 rounded-full bg-maroon-800 text-gold-400 flex items-center justify-center text-[11px] font-bold">
+                                <?= strtoupper(substr($currentUser['name'] ?: $currentUser['email'], 0, 1)) ?>
+                            </span>
+                            <span class="hidden sm:inline max-w-[100px] truncate">
+                                <?= htmlspecialchars(explode(' ', $currentUser['name'])[0] ?: 'Account') ?>
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400"></i>
+                        </button>
+                        <!-- Dropdown Menu -->
+                        <div class="absolute right-0 mt-1 w-44 bg-white rounded-2xl shadow-xl border border-ivory-200 py-2 hidden group-hover:block z-50">
+                            <div class="px-4 py-2 border-b border-gray-100 text-[11px]">
+                                <div class="font-bold text-gray-900 truncate"><?= htmlspecialchars($currentUser['name']) ?></div>
+                                <div class="text-gray-400 truncate"><?= htmlspecialchars($currentUser['email']) ?></div>
+                            </div>
+                            <a href="checkout.php" class="block px-4 py-2 text-xs text-gray-700 hover:bg-ivory-50">Saved Cart</a>
+                            <a href="test-firebase.php" class="block px-4 py-2 text-xs text-gray-700 hover:bg-ivory-50">Database Status</a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="logout.php" class="block px-4 py-2 text-xs text-red-600 font-semibold hover:bg-red-50">Log Out</a>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <div class="hidden sm:flex items-center space-x-2 text-xs font-semibold">
+                        <a href="login.php" class="text-maroon-900 hover:text-maroon-700 px-3 py-1.5 transition-colors">
+                            Sign In
+                        </a>
+                        <a href="signup.php" class="bg-maroon-800 text-white hover:bg-maroon-900 px-3.5 py-1.5 rounded-full shadow-sm transition-colors">
+                            Register
+                        </a>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Shopping Bag / Cart -->
                 <a href="cart.php" class="relative flex items-center space-x-2 text-maroon-900 hover:text-maroon-700 transition-colors group p-2">
@@ -79,25 +110,25 @@ $currentCategory = $_GET['category'] ?? 'All';
 
         </div>
 
-        <!-- Desktop Category Menu Bar -->
+        <!-- Desktop Category Menu Bar (All English Names) -->
         <nav class="hidden md:flex items-center justify-center space-x-8 py-3 border-t border-ivory-200 text-xs font-semibold uppercase tracking-wider text-gray-600">
             <a href="index.php" class="<?= empty($_GET['category']) || $_GET['category'] === 'All' ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
-                All Suits
+                All Ensembles
             </a>
-            <a href="index.php?category=<?= urlencode('Anarkali Suits') ?>" class="<?= ($currentCategory === 'Anarkali Suits') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
-                Anarkali Suits
+            <a href="index.php?category=<?= urlencode('Flared Gown Suits') ?>" class="<?= ($currentCategory === 'Flared Gown Suits') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
+                Flared Gown Suits
             </a>
-            <a href="index.php?category=<?= urlencode('Salwar Kameez') ?>" class="<?= ($currentCategory === 'Salwar Kameez') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
-                Salwar Kameez
+            <a href="index.php?category=<?= urlencode('Straight Tunic Sets') ?>" class="<?= ($currentCategory === 'Straight Tunic Sets') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
+                Straight Tunic Sets
             </a>
-            <a href="index.php?category=<?= urlencode('Sharara Sets') ?>" class="<?= ($currentCategory === 'Sharara Sets') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
-                Sharara Sets
+            <a href="index.php?category=<?= urlencode('Wide-Leg Palazzo Sets') ?>" class="<?= ($currentCategory === 'Wide-Leg Palazzo Sets') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
+                Wide-Leg Palazzo Sets
             </a>
-            <a href="index.php?category=<?= urlencode('Kurti Sets') ?>" class="<?= ($currentCategory === 'Kurti Sets') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
-                Kurti Sets
+            <a href="index.php?category=<?= urlencode('Handcrafted Cotton Sets') ?>" class="<?= ($currentCategory === 'Handcrafted Cotton Sets') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
+                Handcrafted Cotton Sets
             </a>
-            <a href="index.php?category=<?= urlencode('Party Wear') ?>" class="<?= ($currentCategory === 'Party Wear') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
-                Party Wear
+            <a href="index.php?category=<?= urlencode('Luxury Evening Wear') ?>" class="<?= ($currentCategory === 'Luxury Evening Wear') ? 'text-maroon-800 font-bold border-b-2 border-maroon-800 pb-1' : 'hover:text-maroon-800 transition-colors' ?>">
+                Luxury Evening Wear
             </a>
         </nav>
     </div>
@@ -109,27 +140,35 @@ $currentCategory = $_GET['category'] ?? 'All';
                 type="text" 
                 name="search" 
                 value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
-                placeholder="Search ladies suits..." 
+                placeholder="Search Indian ethnic suits..." 
                 class="w-full pl-10 pr-4 py-2 text-sm bg-ivory-100 border border-ivory-300 rounded-lg"
             >
             <span class="absolute left-3 top-2.5 text-gray-400">
                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
             </span>
         </form>
-        <div class="grid grid-cols-2 gap-2 text-sm font-medium">
-            <a href="index.php" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">All Collections</a>
-            <a href="index.php?category=<?= urlencode('Anarkali Suits') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Anarkali Suits</a>
-            <a href="index.php?category=<?= urlencode('Salwar Kameez') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Salwar Kameez</a>
-            <a href="index.php?category=<?= urlencode('Sharara Sets') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Sharara Sets</a>
-            <a href="index.php?category=<?= urlencode('Kurti Sets') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Kurti Sets</a>
-            <a href="index.php?category=<?= urlencode('Party Wear') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Party Wear</a>
+
+        <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+            <a href="index.php" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">All Ensembles</a>
+            <a href="index.php?category=<?= urlencode('Flared Gown Suits') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Flared Gowns</a>
+            <a href="index.php?category=<?= urlencode('Straight Tunic Sets') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Straight Tunics</a>
+            <a href="index.php?category=<?= urlencode('Wide-Leg Palazzo Sets') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Palazzo Sets</a>
+            <a href="index.php?category=<?= urlencode('Handcrafted Cotton Sets') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Cotton Sets</a>
+            <a href="index.php?category=<?= urlencode('Luxury Evening Wear') ?>" class="px-3 py-2 rounded-lg bg-ivory-100 text-maroon-900">Evening Wear</a>
         </div>
-        <div class="pt-2 border-t border-gray-100">
-            <a href="test-firebase.php" class="text-xs text-gray-500 flex items-center space-x-2 py-1">
-                <i class="fa-solid fa-database text-gold-600"></i>
-                <span>Database Settings & Firebase API Status</span>
-            </a>
+
+        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+            <?php if ($currentUser): ?>
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-gray-800">Hi, <?= htmlspecialchars($currentUser['name'] ?: 'User') ?></span>
+                    <a href="logout.php" class="text-red-600 font-bold underline ml-2">Log Out</a>
+                </div>
+            <?php else: ?>
+                <div class="flex items-center space-x-3 w-full">
+                    <a href="login.php" class="flex-1 text-center py-2 rounded-lg border border-maroon-800 text-maroon-800 font-bold">Sign In</a>
+                    <a href="signup.php" class="flex-1 text-center py-2 rounded-lg bg-maroon-800 text-white font-bold">Register</a>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </header>
-
