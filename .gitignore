@@ -14,7 +14,8 @@ desktop.ini
 error_log
 .phpunit.result.cache
 
-# Local environment / temporary files
+# Local environment / Secret API keys
 .env
 .env.local
-
+config/resend_key.txt
+*resend_key.txt

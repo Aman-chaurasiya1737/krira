@@ -80,3 +80,4 @@ switch ($action) {
         header('Location: ../login.php');
         exit;
 }
+

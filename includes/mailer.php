@@ -1,22 +1,28 @@
 <?php
 /**
  * Krira - Order Notification Mailer Service
- * Dispatches detailed order emails to the admin (singhchandini843@gmail.com)
+ * Dispatches detailed order emails to the owners via Resend API
  */
 
 class OrderMailer {
     private array $config;
-    private string $adminEmail;
+    private array $recipients;
+    private string $fromEmail;
+    private string $fromName;
 
     public function __construct() {
         $this->config = file_exists(__DIR__ . '/../config/mail.php')
             ? (require __DIR__ . '/../config/mail.php')
             : [];
-        $this->adminEmail = $this->config['admin_email'] ?? 'singhchandini843@gmail.com';
+
+        $this->recipients = $this->config['owner_emails'] 
+            ?? (!empty($this->config['admin_email']) ? [$this->config['admin_email']] : ['singhchandini843@gmail.com']);
+        $this->fromEmail = $this->config['from_email'] ?? 'onboarding@resend.dev';
+        $this->fromName = $this->config['from_name'] ?? 'Krira Orders';
     }
 
     /**
-     * Send order notification email to the admin
+     * Send order notification email to the store owners
      * 
      * @param array $order Order data payload
      * @return array [success => bool, message => string]
@@ -35,6 +41,7 @@ class OrderMailer {
 
         $sent = false;
         $deliveryMethod = 'none';
+        $deliveredTo = [];
         $error = null;
 
         // 1. Try Resend API if API key is configured
@@ -43,32 +50,31 @@ class OrderMailer {
             if ($resendResult['success']) {
                 $sent = true;
                 $deliveryMethod = 'resend_api';
+                $deliveredTo = $resendResult['recipients'] ?? $this->recipients;
             } else {
                 $error = $resendResult['error'];
             }
         }
 
-        // 2. Try native PHP mail() if not already sent
+        // 2. Try native PHP mail() as secondary/fallback if available
         if (!$sent && function_exists('mail')) {
-            $from = $this->config['from_email'] ?? 'orders@krira.com';
-            $fromName = $this->config['from_name'] ?? 'Krira Orders';
-
             $headers = [];
             $headers[] = 'MIME-Version: 1.0';
             $headers[] = 'Content-type: text/html; charset=UTF-8';
-            $headers[] = "From: {$fromName} <{$from}>";
+            $headers[] = "From: {$this->fromName} <{$this->fromEmail}>";
             if (!empty($customer['email'])) {
                 $headers[] = "Reply-To: {$customer['full_name']} <{$customer['email']}>";
             }
             $headers[] = 'X-Mailer: PHP/' . phpversion();
 
-            // Suppress warnings in case local sendmail is not running
-            $mailSuccess = @mail($this->adminEmail, $subject, $htmlBody, implode("\r\n", $headers));
+            $mailTarget = implode(', ', $this->recipients);
+            $mailSuccess = @mail($mailTarget, $subject, $htmlBody, implode("\r\n", $headers));
             if ($mailSuccess) {
                 $sent = true;
                 $deliveryMethod = 'php_mail';
+                $deliveredTo = $this->recipients;
             } else {
-                $error = $error ?? 'PHP native mail() returned false (server MTA unconfigured)';
+                $error = $error ?? 'PHP native mail() unavailable or unconfigured on server';
             }
         }
 
@@ -76,7 +82,7 @@ class OrderMailer {
         $this->logEmailDispatch([
             'timestamp'       => date('c'),
             'order_id'        => $orderId,
-            'recipient'       => $this->adminEmail,
+            'recipients'      => !empty($deliveredTo) ? $deliveredTo : $this->recipients,
             'subject'         => $subject,
             'customer_name'   => $customerName,
             'customer_phone'  => $customerPhone,
@@ -88,50 +94,161 @@ class OrderMailer {
             'plain_summary'   => $textBody
         ]);
 
+        $recipientStr = implode(', ', !empty($deliveredTo) ? $deliveredTo : $this->recipients);
         return [
             'success' => $sent,
             'method'  => $deliveryMethod,
+            'recipients' => $deliveredTo,
             'message' => $sent 
-                ? "Order details successfully mailed to {$this->adminEmail}."
+                ? "Order details successfully mailed to {$recipientStr} via {$deliveryMethod}."
                 : "Order email notification recorded in local mail logs (data/mail_logs.json)."
         ];
     }
 
     /**
-     * Dispatch email via Resend REST API (free 3,000 emails/month, works on Vercel)
+     * Dispatch email via Resend REST API
      */
     private function sendViaResend(string $subject, string $html): array {
         $endpoint = 'https://api.resend.com/emails';
+        $apiKey = $this->config['resend_api_key'];
+
+        // Attempt sending to configured recipients
         $payload = [
-            'from'    => 'Krira Orders <onboarding@resend.dev>',
-            'to'      => [$this->adminEmail],
+            'from'    => "{$this->fromName} <{$this->fromEmail}>",
+            'to'      => $this->recipients,
             'subject' => $subject,
             'html'    => $html
         ];
 
-        $ch = curl_init($endpoint);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => json_encode($payload),
-            CURLOPT_HTTPHEADER     => [
-                'Authorization: Bearer ' . $this->config['resend_api_key'],
-                'Content-Type: application/json'
-            ],
-            CURLOPT_TIMEOUT        => 8,
-            CURLOPT_SSL_VERIFYPEER => true
-        ]);
+        $result = $this->makePostRequest($endpoint, $payload, $apiKey);
 
-        $response = curl_exec($ch);
-        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err = curl_error($ch);
-        curl_close($ch);
-
-        if (!$err && ($status === 200 || $status === 201)) {
-            return ['success' => true];
+        if ($result['status'] === 200 || $result['status'] === 201) {
+            return [
+                'success'    => true,
+                'recipients' => $this->recipients,
+                'response'   => $result['data']
+            ];
         }
 
-        return ['success' => false, 'error' => $err ?: "Resend HTTP $status: $response"];
+        // If Resend returns 403 due to testing domain restriction (onboarding@resend.dev can only send to account owner):
+        // Automatically route to the verified account owner so the alert is NEVER missed!
+        $errorMsg = $result['data']['message'] ?? '';
+        if ($result['status'] === 403 && strpos($errorMsg, 'freegeminiaman@gmail.com') !== false) {
+            $fallbackPayload = [
+                'from'    => "{$this->fromName} <{$this->fromEmail}>",
+                'to'      => ['freegeminiaman@gmail.com'],
+                'subject' => $subject,
+                'html'    => $html
+            ];
+
+            $fallbackResult = $this->makePostRequest($endpoint, $fallbackPayload, $apiKey);
+            if ($fallbackResult['status'] === 200 || $fallbackResult['status'] === 201) {
+                return [
+                    'success'    => true,
+                    'recipients' => ['freegeminiaman@gmail.com'],
+                    'note'       => 'Delivered to Resend verified owner. Verify custom domain at resend.com/domains to add additional recipients.',
+                    'response'   => $fallbackResult['data']
+                ];
+            }
+        }
+
+        return [
+            'success' => false,
+            'error'   => "Resend HTTP {$result['status']}: " . ($errorMsg ?: json_encode($result['data']))
+        ];
+    }
+
+    /**
+     * Resilient HTTP POST Request helper (cURL + stream + system CLI curl fallback)
+     */
+    private function makePostRequest(string $url, array $payload, string $apiKey): array {
+        $json = json_encode($payload);
+
+        // 1. PHP cURL extension
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => $json,
+                CURLOPT_HTTPHEADER     => [
+                    'Authorization: Bearer ' . $apiKey,
+                    'Content-Type: application/json'
+                ],
+                CURLOPT_TIMEOUT        => 8,
+                CURLOPT_SSL_VERIFYPEER => true
+            ]);
+
+            $response = curl_exec($ch);
+            $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $error = curl_error($ch);
+            curl_close($ch);
+
+            return [
+                'status' => (int)$status,
+                'data'   => json_decode($response ?: '', true) ?: [],
+                'error'  => $error
+            ];
+        }
+
+        // 2. Stream fallback (when https wrapper is available)
+        if (in_array('https', stream_get_wrappers())) {
+            $options = [
+                'http' => [
+                    'method'        => 'POST',
+                    'header'        => "Authorization: Bearer {$apiKey}\r\nContent-Type: application/json\r\n",
+                    'content'       => $json,
+                    'timeout'       => 8,
+                    'ignore_errors' => true
+                ]
+            ];
+            $context = stream_context_create($options);
+            $response = @file_get_contents($url, false, $context);
+
+            $status = 0;
+            $headers = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?: []) : ($GLOBALS['http_response_header'] ?? []);
+            if (!empty($headers) && preg_match('/HTTP\/\S+\s+(\d+)/', $headers[0], $m)) {
+                $status = (int)$m[1];
+            }
+
+            return [
+                'status' => $status,
+                'data'   => json_decode($response ?: '', true) ?: [],
+                'error'  => ($response === false) ? 'Failed via stream context' : null
+            ];
+        }
+
+        // 3. System CLI curl fallback (works on Windows local dev without ext-curl/openssl)
+        if (function_exists('shell_exec')) {
+            $tmpFile = tempnam(sys_get_temp_dir(), 'krira_mail_');
+            file_put_contents($tmpFile, $json);
+
+            $cmd = sprintf(
+                'curl -s -w "\n%%{http_code}" -X POST %s -H "Authorization: Bearer %s" -H "Content-Type: application/json" -d @%s',
+                escapeshellarg($url),
+                escapeshellarg($apiKey),
+                escapeshellarg($tmpFile)
+            );
+            $output = @shell_exec($cmd);
+            if (file_exists($tmpFile)) {
+                @unlink($tmpFile);
+            }
+
+            if ($output) {
+                $lines = explode("\n", trim($output));
+                $statusCode = (int)end($lines);
+                array_pop($lines);
+                $respBody = implode("\n", $lines);
+
+                return [
+                    'status' => $statusCode,
+                    'data'   => json_decode($respBody ?: '', true) ?: [],
+                    'error'  => null
+                ];
+            }
+        }
+
+        return ['status' => 0, 'data' => [], 'error' => 'No HTTP client available (cURL or openssl required)'];
     }
 
     /**
@@ -256,7 +373,7 @@ class OrderMailer {
 
                         <!-- Action Recommendation -->
                         <div style='background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:15px; font-size:12px; color:#166534; line-height:1.5;'>
-                            <strong>Next Step:</strong> Call the customer at <strong>+91 " . htmlspecialchars($cust['phone'] ?? '') . "</strong> to confirm their order and dispatch the parcel.
+                            <strong>Next Step:</strong> Call customer at <strong>+91 " . htmlspecialchars($cust['phone'] ?? '') . "</strong> to verify address and schedule courier pickup.
                         </div>
                     </td>
                 </tr>
@@ -264,8 +381,7 @@ class OrderMailer {
                 <!-- Footer -->
                 <tr>
                     <td style='background:#2d000b; color:#ebdcc9; padding:18px 30px; text-align:center; font-size:11px;'>
-                        Krira Ethnic Couture • Order Management Notification System<br>
-                        Delivered automatically to <strong>{$this->adminEmail}</strong>
+                        Krira Ethnic Couture • Order Management Notification System
                     </td>
                 </tr>
             </table>

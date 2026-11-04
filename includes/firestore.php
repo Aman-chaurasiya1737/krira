@@ -127,10 +127,10 @@ class FirestoreService {
     }
 
     /**
-     * Resilient HTTP Request Helper (cURL with stream_context fallback)
+     * Resilient HTTP Request Helper (cURL with stream_context and system CLI curl fallback)
      */
     private function executeHttpRequest(string $url, string $method = 'GET', ?string $body = null): array {
-        // 1. Try cURL if available
+        // 1. Try PHP cURL extension if available
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             $headers = [
@@ -162,42 +162,81 @@ class FirestoreService {
             ];
         }
 
-        // 2. Stream context fallback (when cURL extension is not installed)
-        try {
-            $httpOptions = [
-                'method'  => $method,
-                'header'  => "Content-Type: application/json\r\nAccept: application/json\r\n",
-                'timeout' => 10,
-                'ignore_errors' => true
-            ];
+        // 2. Stream context fallback (when https stream wrapper is available)
+        if (in_array('https', stream_get_wrappers())) {
+            try {
+                $httpOptions = [
+                    'method'  => $method,
+                    'header'  => "Content-Type: application/json\r\nAccept: application/json\r\n",
+                    'timeout' => 10,
+                    'ignore_errors' => true
+                ];
 
-            if ($method === 'POST' && $body !== null) {
-                $httpOptions['content'] = $body;
-            }
-
-            $context = stream_context_create(['http' => $httpOptions, 'ssl' => ['verify_peer' => true]]);
-            $response = @file_get_contents($url, false, $context);
-
-            $status = 0;
-            $headers = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?: []) : ($GLOBALS['http_response_header'] ?? []);
-            if (!empty($headers) && is_array($headers)) {
-                if (preg_match('/HTTP\/\S+\s+(\d+)/', $headers[0], $matches)) {
-                    $status = (int)$matches[1];
+                if ($method === 'POST' && $body !== null) {
+                    $httpOptions['content'] = $body;
                 }
+
+                $context = stream_context_create(['http' => $httpOptions, 'ssl' => ['verify_peer' => true]]);
+                $response = @file_get_contents($url, false, $context);
+
+                $status = 0;
+                $headers = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?: []) : ($GLOBALS['http_response_header'] ?? []);
+                if (!empty($headers) && is_array($headers)) {
+                    if (preg_match('/HTTP\/\S+\s+(\d+)/', $headers[0], $matches)) {
+                        $status = (int)$matches[1];
+                    }
+                }
+
+                return [
+                    'status' => $status,
+                    'body'   => $response ?: '',
+                    'error'  => ($response === false) ? 'Failed via stream context' : null
+                ];
+            } catch (\Throwable $e) {
+                // fall through to system curl
+            }
+        }
+
+        // 3. System CLI curl fallback (for Windows local dev without ext-curl/openssl)
+        if (function_exists('shell_exec')) {
+            $tmpFile = null;
+            $dataFlag = '';
+            if ($method === 'POST' && $body !== null) {
+                $tmpFile = tempnam(sys_get_temp_dir(), 'krira_fs_');
+                file_put_contents($tmpFile, $body);
+                $dataFlag = '-d @' . escapeshellarg($tmpFile);
             }
 
-            return [
-                'status' => $status,
-                'body'   => $response ?: '',
-                'error'  => ($response === false) ? 'Failed to connect via file_get_contents stream' : null
-            ];
-        } catch (\Throwable $e) {
-            return [
-                'status' => 0,
-                'body'   => '',
-                'error'  => $e->getMessage()
-            ];
+            $cmd = sprintf(
+                'curl -s -w "\n%%{http_code}" -X %s %s -H "Content-Type: application/json" -H "Accept: application/json" %s',
+                $method,
+                escapeshellarg($url),
+                $dataFlag
+            );
+            $output = @shell_exec($cmd);
+            if ($tmpFile && file_exists($tmpFile)) {
+                @unlink($tmpFile);
+            }
+
+            if ($output) {
+                $lines = explode("\n", trim($output));
+                $statusCode = (int)end($lines);
+                array_pop($lines);
+                $respBody = implode("\n", $lines);
+
+                return [
+                    'status' => $statusCode,
+                    'body'   => $respBody ?: '',
+                    'error'  => null
+                ];
+            }
         }
+
+        return [
+            'status' => 0,
+            'body'   => '',
+            'error'  => 'No usable HTTP client available'
+        ];
     }
 
     /**

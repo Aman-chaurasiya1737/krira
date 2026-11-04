@@ -12,3 +12,4 @@ $auth->logout();
 $_SESSION['auth_success'] = 'You have been logged out of Krira successfully.';
 header('Location: index.php');
 exit;
+
