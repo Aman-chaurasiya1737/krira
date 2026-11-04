@@ -19,3 +19,5 @@ error_log
 .env.local
 config/resend_key.txt
 *resend_key.txt
+config/web3forms_key.txt
+*web3forms_key.txt

@@ -1,7 +1,7 @@
 <?php
 /**
  * Krira - Order Notification Mailer Service
- * Dispatches detailed order emails to the owners via Resend API
+ * Dispatches detailed order emails to the owners via Web3Forms (Option C) & Resend API
  */
 
 class OrderMailer {
@@ -44,19 +44,31 @@ class OrderMailer {
         $deliveredTo = [];
         $error = null;
 
-        // 1. Try Resend API if API key is configured
-        if (!empty($this->config['resend_api_key'])) {
+        // 1. Option C: Try Web3Forms first (delivers directly to Chandini without custom domain verification)
+        if (!empty($this->config['web3forms_access_key'])) {
+            $web3Result = $this->sendViaWeb3Forms($order, $subject);
+            if ($web3Result['success']) {
+                $sent = true;
+                $deliveryMethod = 'web3forms_direct';
+                $deliveredTo = [$this->config['admin_email'] ?? 'singhchandini843@gmail.com'];
+            } else {
+                $error = $web3Result['error'];
+            }
+        }
+
+        // 2. Try Resend API if Web3Forms not configured or failed
+        if (!$sent && !empty($this->config['resend_api_key'])) {
             $resendResult = $this->sendViaResend($subject, $htmlBody);
             if ($resendResult['success']) {
                 $sent = true;
                 $deliveryMethod = 'resend_api';
                 $deliveredTo = $resendResult['recipients'] ?? $this->recipients;
             } else {
-                $error = $resendResult['error'];
+                $error = ($error ? $error . ' | ' : '') . $resendResult['error'];
             }
         }
 
-        // 2. Try native PHP mail() as secondary/fallback if available
+        // 3. Try native PHP mail() as secondary/fallback if available
         if (!$sent && function_exists('mail')) {
             $headers = [];
             $headers[] = 'MIME-Version: 1.0';
@@ -78,7 +90,7 @@ class OrderMailer {
             }
         }
 
-        // 3. Always log the dispatched notification to data/mail_logs.json
+        // 4. Always log the dispatched notification to data/mail_logs.json
         $this->logEmailDispatch([
             'timestamp'       => date('c'),
             'order_id'        => $orderId,
@@ -102,6 +114,65 @@ class OrderMailer {
             'message' => $sent 
                 ? "Order details successfully mailed to {$recipientStr} via {$deliveryMethod}."
                 : "Order email notification recorded in local mail logs (data/mail_logs.json)."
+        ];
+    }
+
+    /**
+     * Dispatch email directly to Chandini via Web3Forms API (Option C)
+     */
+    private function sendViaWeb3Forms(array $order, string $subject): array {
+        $endpoint = 'https://api.web3forms.com/submit';
+        $accessKey = $this->config['web3forms_access_key'];
+
+        $customer = $order['customer_info'] ?? [];
+        $financials = $order['financials'] ?? [];
+        $items = $order['items'] ?? [];
+
+        $itemsSummary = [];
+        foreach ($items as $item) {
+            $name = $item['name'] ?? 'Product';
+            $size = $item['size'] ?? 'M';
+            $qty = $item['quantity'] ?? 1;
+            $sub = number_format($item['subtotal'] ?? 0);
+            $itemsSummary[] = "• {$name} (Size: {$size}) x {$qty} - ₹{$sub}";
+        }
+
+        $addressFormatted = ($customer['address'] ?? '') 
+            . ', ' . ($customer['city'] ?? '') 
+            . ', ' . ($customer['state'] ?? '') 
+            . ' - ' . ($customer['pincode'] ?? '');
+
+        $payload = [
+            'access_key'       => $accessKey,
+            'subject'          => $subject,
+            'from_name'        => $this->fromName,
+            'Order ID'         => $order['order_id'] ?? 'N/A',
+            'Order Date'       => date('d M Y, h:i A'),
+            'Payment Mode'     => 'Cash on Delivery (COD)',
+            'Customer Name'    => $customer['full_name'] ?? 'N/A',
+            'Mobile Phone'     => '+91 ' . ($customer['phone'] ?? 'N/A'),
+            'Customer Email'   => !empty($customer['email']) ? $customer['email'] : 'Not provided',
+            'Delivery Address' => $addressFormatted,
+            'Customer Notes'   => !empty($customer['notes']) ? $customer['notes'] : 'None',
+            'Items Ordered'    => implode("\n", $itemsSummary),
+            'Subtotal'         => '₹' . number_format($financials['subtotal'] ?? 0),
+            'Delivery Fee'     => 'FREE',
+            'Total Cash to Collect (COD)' => '₹' . number_format($financials['total_amount'] ?? 0),
+        ];
+
+        $result = $this->makePostRequest($endpoint, $payload, null);
+
+        if ($result['status'] === 200 && !empty($result['data']['success'])) {
+            return [
+                'success'  => true,
+                'response' => $result['data']
+            ];
+        }
+
+        $errMsg = $result['data']['message'] ?? ($result['error'] ?? 'Unknown Web3Forms error');
+        return [
+            'success' => false,
+            'error'   => "Web3Forms HTTP {$result['status']}: {$errMsg}"
         ];
     }
 
@@ -146,7 +217,7 @@ class OrderMailer {
                 return [
                     'success'    => true,
                     'recipients' => ['freegeminiaman@gmail.com'],
-                    'note'       => 'Delivered to Resend verified owner. Verify custom domain at resend.com/domains to add additional recipients.',
+                    'note'       => 'Delivered to Resend verified owner.',
                     'response'   => $fallbackResult['data']
                 ];
             }
@@ -161,20 +232,25 @@ class OrderMailer {
     /**
      * Resilient HTTP POST Request helper (cURL + stream + system CLI curl fallback)
      */
-    private function makePostRequest(string $url, array $payload, string $apiKey): array {
+    private function makePostRequest(string $url, array $payload, ?string $apiKey = null): array {
         $json = json_encode($payload);
 
         // 1. PHP cURL extension
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
+            $headers = [
+                'Content-Type: application/json',
+                'Accept: application/json'
+            ];
+            if (!empty($apiKey)) {
+                $headers[] = 'Authorization: Bearer ' . $apiKey;
+            }
+
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_POST           => true,
                 CURLOPT_POSTFIELDS     => $json,
-                CURLOPT_HTTPHEADER     => [
-                    'Authorization: Bearer ' . $apiKey,
-                    'Content-Type: application/json'
-                ],
+                CURLOPT_HTTPHEADER     => $headers,
                 CURLOPT_TIMEOUT        => 8,
                 CURLOPT_SSL_VERIFYPEER => true
             ]);
@@ -193,10 +269,15 @@ class OrderMailer {
 
         // 2. Stream fallback (when https wrapper is available)
         if (in_array('https', stream_get_wrappers())) {
+            $headerStr = "Content-Type: application/json\r\nAccept: application/json\r\n";
+            if (!empty($apiKey)) {
+                $headerStr .= "Authorization: Bearer {$apiKey}\r\n";
+            }
+
             $options = [
                 'http' => [
                     'method'        => 'POST',
-                    'header'        => "Authorization: Bearer {$apiKey}\r\nContent-Type: application/json\r\n",
+                    'header'        => $headerStr,
                     'content'       => $json,
                     'timeout'       => 8,
                     'ignore_errors' => true
@@ -223,10 +304,12 @@ class OrderMailer {
             $tmpFile = tempnam(sys_get_temp_dir(), 'krira_mail_');
             file_put_contents($tmpFile, $json);
 
+            $authHeader = !empty($apiKey) ? sprintf('-H "Authorization: Bearer %s"', $apiKey) : '';
+
             $cmd = sprintf(
-                'curl -s -w "\n%%{http_code}" -X POST %s -H "Authorization: Bearer %s" -H "Content-Type: application/json" -d @%s',
+                'curl -s -w "\n%%{http_code}" -X POST %s %s -H "Content-Type: application/json" -H "Accept: application/json" -d @%s',
                 escapeshellarg($url),
-                escapeshellarg($apiKey),
+                $authHeader,
                 escapeshellarg($tmpFile)
             );
             $output = @shell_exec($cmd);

@@ -110,10 +110,10 @@ require_once __DIR__ . '/includes/navbar.php';
     </div>
 
     <!-- Status Overview Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <div class="bg-white p-6 rounded-2xl border border-ivory-200 shadow-sm">
             <span class="text-[11px] font-bold uppercase text-gray-400 block mb-1">Active Database</span>
-            <div class="text-lg font-bold flex items-center space-x-2 <?= $storageMode === 'firestore' ? 'text-emerald-700' : 'text-amber-700' ?>">
+            <div class="text-base font-bold flex items-center space-x-2 <?= $storageMode === 'firestore' ? 'text-emerald-700' : 'text-amber-700' ?>">
                 <span class="w-3 h-3 rounded-full <?= $storageMode === 'firestore' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' ?>"></span>
                 <span><?= $storageMode === 'firestore' ? 'Firestore (Live REST)' : 'Local Mock File' ?></span>
             </div>
@@ -123,12 +123,23 @@ require_once __DIR__ . '/includes/navbar.php';
         </div>
 
         <div class="bg-white p-6 rounded-2xl border border-ivory-200 shadow-sm">
-            <span class="text-[11px] font-bold uppercase text-gray-400 block mb-1">Order Notification Target</span>
+            <span class="text-[11px] font-bold uppercase text-gray-400 block mb-1">Web3Forms (Option C)</span>
+            <div class="text-base font-bold flex items-center space-x-2 <?= !empty($mailConfig['web3forms_access_key']) ? 'text-emerald-700' : 'text-amber-700' ?>">
+                <span class="w-3 h-3 rounded-full <?= !empty($mailConfig['web3forms_access_key']) ? 'bg-emerald-500' : 'bg-amber-500' ?>"></span>
+                <span><?= !empty($mailConfig['web3forms_access_key']) ? 'Direct Delivery Ready' : 'Key Needed' ?></span>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-2 truncate">
+                <?= !empty($mailConfig['web3forms_access_key']) ? 'Key configured securely' : 'Enter key in config/web3forms_key.txt' ?>
+            </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-ivory-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-gray-400 block mb-1">Target Recipient</span>
             <div class="text-sm font-mono font-bold text-gray-800 truncate">
                 <?= htmlspecialchars($mailConfig['admin_email']) ?>
             </div>
             <p class="text-[11px] text-emerald-600 mt-2 font-medium">
-                <i class="fa-solid fa-check-circle mr-1"></i> Customer details emailed automatically
+                <i class="fa-solid fa-check-circle mr-1"></i> Customer details mailed on checkout
             </p>
         </div>
 
