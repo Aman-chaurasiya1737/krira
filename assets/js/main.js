@@ -1,5 +1,5 @@
 /**
- * Suhaan Ethnic Studio - Interactive Frontend Script
+ * Krira Ethnic Couture - Interactive Frontend Script
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -212,7 +212,7 @@ function initCartQuantityUpdaters() {
  * Fallback for images if an external URL is slow or blocked
  */
 function initImageFallbacks() {
-    const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="%23fdfbf7"><rect width="600" height="800" fill="%23800020"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="serif" font-size="28" fill="%23d4af37">Suhaan Ethnic Couture</text><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23ffffff">Indian Ladies Designer Suit</text></svg>`;
+    const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="%23fdfbf7"><rect width="600" height="800" fill="%23800020"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="serif" font-size="28" fill="%23d4af37">Krira Ethnic Couture</text><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23ffffff">Indian Ladies Designer Suit</text></svg>`;
 
     document.querySelectorAll('img').forEach(img => {
         img.addEventListener('error', () => {

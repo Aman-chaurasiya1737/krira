@@ -1,0 +1,17 @@
+# Krira Apache Server Configuration & Security Rules
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Block direct web access to sensitive key files and databases
+    RewriteRule ^config/.*\.txt$ - [F,L,NC]
+    RewriteRule ^data/.*\.json$ - [F,L,NC]
+    RewriteRule ^\.env.*$ - [F,L,NC]
+</IfModule>
+
+# Disable directory browsing
+Options -Indexes
+
+# UTF-8 Encoding default
+AddDefaultCharset UTF-8

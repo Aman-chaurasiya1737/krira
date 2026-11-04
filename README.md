@@ -35,7 +35,7 @@ Built with **vanilla PHP 8.x**, **Tailwind CSS**, **Google Cloud Firestore (Fire
 ## 📁 Project Structure
 
 ```
-suhaan_php/
+krira_php/
 ├── api/
 │   └── index.php              # Vercel serverless function router bridge
 ├── config/

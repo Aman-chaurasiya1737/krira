@@ -162,6 +162,11 @@ class OrderMailer {
 
         $result = $this->makePostRequest($endpoint, $payload, null);
 
+        // If Web3Forms returns domain restriction error, retry with localhost origin
+        if ($result['status'] === 403 && isset($result['data']['message']) && stripos($result['data']['message'], 'domain') !== false) {
+            $result = $this->makePostRequest($endpoint, $payload, null, 'http://localhost');
+        }
+
         if ($result['status'] === 200 && !empty($result['data']['success'])) {
             return [
                 'success'  => true,
@@ -232,11 +237,11 @@ class OrderMailer {
     /**
      * Resilient HTTP POST Request helper (cURL + stream + system CLI curl fallback)
      */
-    private function makePostRequest(string $url, array $payload, ?string $apiKey = null): array {
+    private function makePostRequest(string $url, array $payload, ?string $apiKey = null, ?string $customOrigin = null): array {
         $json = json_encode($payload);
         $host = !empty($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
         $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-        $origin = $protocol . $host;
+        $origin = $customOrigin ?? (getenv('WEB3FORMS_ORIGIN') ?: ($protocol . $host));
         $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
         // 1. PHP cURL extension

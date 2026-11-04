@@ -45,7 +45,7 @@ class FirestoreService {
      * @return array [success => bool, id => string, mode => string, message => string]
      */
     public function createOrder(array $orderData): array {
-        $orderId = $orderData['order_id'] ?? ('SUHAAN-' . strtoupper(bin2hex(random_bytes(4))));
+        $orderId = $orderData['order_id'] ?? ('KRIRA-' . strtoupper(bin2hex(random_bytes(4))));
         $orderData['order_id'] = $orderId;
         $orderData['created_at'] = $orderData['created_at'] ?? date('c');
 
@@ -204,11 +204,12 @@ class FirestoreService {
             if ($method === 'POST' && $body !== null) {
                 $tmpFile = tempnam(sys_get_temp_dir(), 'krira_fs_');
                 file_put_contents($tmpFile, $body);
-                $dataFlag = '-d @' . escapeshellarg($tmpFile);
+                $tmpFileNormalized = str_replace('\\', '/', $tmpFile);
+                $dataFlag = '-d @"' . $tmpFileNormalized . '"';
             }
 
             $cmd = sprintf(
-                'curl -s -w "\n%%{http_code}" -X %s %s -H "Content-Type: application/json" -H "Accept: application/json" %s',
+                'curl.exe --max-time 10 -s -w "\n%%{http_code}" -X %s %s -H "Content-Type: application/json" -H "Accept: application/json" %s',
                 $method,
                 escapeshellarg($url),
                 $dataFlag

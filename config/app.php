@@ -7,7 +7,12 @@
 define('APP_NAME', 'Krira');
 define('APP_FULL_NAME', 'Krira Ethnic Couture');
 define('APP_TAGLINE', 'Royal Indian Ethnic Wear & Contemporary Couture');
-define('APP_URL', 'http://localhost:8000');
+// Dynamic Application URL
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') 
+    || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+$protocol = $isHttps ? 'https://' : 'http://';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+define('APP_URL', getenv('APP_URL') ?: ($protocol . $host));
 define('CURRENCY_SYMBOL', '₹');
 define('CURRENCY_CODE', 'INR');
 

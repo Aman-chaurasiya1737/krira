@@ -270,9 +270,45 @@ class AuthService {
             $status = (int)$m[1];
         }
 
+        if ($status > 0) {
+            return [
+                'status' => $status,
+                'data'   => json_decode($response ?: '', true) ?: []
+            ];
+        }
+
+        // 3. System CLI curl fallback (for Windows local dev without ext-curl/openssl)
+        if (function_exists('shell_exec')) {
+            $tmpFile = tempnam(sys_get_temp_dir(), 'krira_auth_');
+            file_put_contents($tmpFile, $json);
+            $tmpFileNormalized = str_replace('\\', '/', $tmpFile);
+
+            $cmd = 'curl.exe --max-time 10 -s -w "\n%{http_code}" -X POST "' . $url . '" '
+                 . '-H "Content-Type: application/json" '
+                 . '-H "Accept: application/json" '
+                 . '-d @"' . $tmpFileNormalized . '"';
+
+            $output = @shell_exec($cmd);
+            if (file_exists($tmpFile)) {
+                @unlink($tmpFile);
+            }
+
+            if ($output) {
+                $lines = explode("\n", trim($output));
+                $statusCode = (int)end($lines);
+                array_pop($lines);
+                $respBody = implode("\n", $lines);
+
+                return [
+                    'status' => $statusCode,
+                    'data'   => json_decode($respBody ?: '', true) ?: []
+                ];
+            }
+        }
+
         return [
-            'status' => $status,
-            'data'   => json_decode($response ?: '', true) ?: []
+            'status' => 0,
+            'data'   => []
         ];
     }
 

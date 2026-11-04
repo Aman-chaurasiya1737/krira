@@ -1,6 +1,6 @@
 {
-    "name": "suhaan/ethnic-couture-php",
-    "description": "PHP E-Commerce Store for Indian Ladies Suits with Google Cloud Firestore",
+    "name": "krira/ethnic-couture-php",
+    "description": "Krira - Modern Indian Ladies Ethnic Suits E-Commerce Store with Google Cloud Firestore & Web3Forms Email Automation",
     "type": "project",
     "require": {
         "php": ">=8.0"
@@ -11,7 +11,7 @@
     },
     "authors": [
         {
-            "name": "Suhaan Studio"
+            "name": "Krira Couture"
         }
     ]
 }

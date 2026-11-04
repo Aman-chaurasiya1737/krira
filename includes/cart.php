@@ -149,17 +149,17 @@ class Cart {
                 'description' => 'Festive 20% Off'
             ];
             return ['success' => true, 'message' => 'Coupon UTSAV20 applied! You saved 20%.'];
-        } elseif ($code === 'SUHAAN500') {
+        } elseif ($code === 'KRIRA500' || $code === 'SUHAAN500') {
             $_SESSION['coupon'] = [
-                'code' => 'SUHAAN500',
+                'code' => 'KRIRA500',
                 'type' => 'fixed',
                 'value' => 500,
                 'description' => 'Flat ₹500 Off'
             ];
-            return ['success' => true, 'message' => 'Coupon SUHAAN500 applied! Flat ₹500 off.'];
+            return ['success' => true, 'message' => 'Coupon KRIRA500 applied! Flat ₹500 off.'];
         }
 
-        return ['success' => false, 'message' => 'Invalid coupon code. Try "UTSAV20".'];
+        return ['success' => false, 'message' => 'Invalid coupon code. Try "UTSAV20" or "KRIRA500".'];
     }
 
     /**
