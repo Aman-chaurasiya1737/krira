@@ -19,8 +19,8 @@ class AuthService {
         $this->usersFallbackFile = $this->firebaseConfig['users_fallback_file'] ?? (__DIR__ . '/../data/users.json');
         $this->firestore = new FirestoreService($this->firebaseConfig);
 
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            @session_start();
         }
     }
 

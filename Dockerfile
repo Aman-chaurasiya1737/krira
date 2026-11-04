@@ -27,3 +27,4 @@ RUN mkdir -p /var/www/html/data \
 EXPOSE 80
 
 CMD ["apache2-foreground"]
+
