@@ -234,13 +234,20 @@ class OrderMailer {
      */
     private function makePostRequest(string $url, array $payload, ?string $apiKey = null): array {
         $json = json_encode($payload);
+        $host = !empty($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+        $origin = $protocol . $host;
+        $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
         // 1. PHP cURL extension
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             $headers = [
                 'Content-Type: application/json',
-                'Accept: application/json'
+                'Accept: application/json',
+                'User-Agent: ' . $userAgent,
+                'Origin: ' . $origin,
+                'Referer: ' . $origin . '/'
             ];
             if (!empty($apiKey)) {
                 $headers[] = 'Authorization: Bearer ' . $apiKey;
@@ -269,7 +276,11 @@ class OrderMailer {
 
         // 2. Stream fallback (when https wrapper is available)
         if (in_array('https', stream_get_wrappers())) {
-            $headerStr = "Content-Type: application/json\r\nAccept: application/json\r\n";
+            $headerStr = "Content-Type: application/json\r\n"
+                       . "Accept: application/json\r\n"
+                       . "User-Agent: {$userAgent}\r\n"
+                       . "Origin: {$origin}\r\n"
+                       . "Referer: {$origin}/\r\n";
             if (!empty($apiKey)) {
                 $headerStr .= "Authorization: Bearer {$apiKey}\r\n";
             }
@@ -303,15 +314,19 @@ class OrderMailer {
         if (function_exists('shell_exec')) {
             $tmpFile = tempnam(sys_get_temp_dir(), 'krira_mail_');
             file_put_contents($tmpFile, $json);
+            $tmpFileNormalized = str_replace('\\', '/', $tmpFile);
 
-            $authHeader = !empty($apiKey) ? sprintf('-H "Authorization: Bearer %s"', $apiKey) : '';
+            $authHeader = !empty($apiKey) ? ('-H "Authorization: Bearer ' . $apiKey . '" ') : '';
 
-            $cmd = sprintf(
-                'curl -s -w "\n%%{http_code}" -X POST %s %s -H "Content-Type: application/json" -H "Accept: application/json" -d @%s',
-                escapeshellarg($url),
-                $authHeader,
-                escapeshellarg($tmpFile)
-            );
+            $cmd = 'curl.exe --max-time 10 -s -w "\n%{http_code}" -X POST "' . $url . '" '
+                 . $authHeader
+                 . '-H "Content-Type: application/json" '
+                 . '-H "Accept: application/json" '
+                 . '-H "User-Agent: ' . $userAgent . '" '
+                 . '-H "Origin: ' . $origin . '" '
+                 . '-H "Referer: ' . $origin . '/" '
+                 . '-d @"' . $tmpFileNormalized . '"';
+
             $output = @shell_exec($cmd);
             if (file_exists($tmpFile)) {
                 @unlink($tmpFile);
