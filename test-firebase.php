@@ -212,16 +212,16 @@ require_once __DIR__ . '/includes/navbar.php';
                     <tbody class="divide-y divide-beige-100">
                         <?php foreach (array_reverse(array_slice($mailLogs, -10)) as $log): ?>
                             <tr>
-                                <td class="p-3 font-mono font-bold text-beige-950"><?= htmlspecialchars($log['order_id']) ?></td>
-                                <td class="p-3 font-medium text-beige-950"><?= htmlspecialchars($log['customer_name']) ?></td>
-                                <td class="p-3 font-bold text-beige-800">+91 <?= htmlspecialchars($log['customer_phone']) ?></td>
-                                <td class="p-3 font-bold text-beige-950">₹<?= htmlspecialchars($log['total_amount']) ?></td>
+                                <td class="p-3 font-mono font-bold text-beige-950"><?= htmlspecialchars($log['order_id'] ?? '') ?></td>
+                                <td class="p-3 font-medium text-beige-950"><?= htmlspecialchars($log['customer_name'] ?? '') ?></td>
+                                <td class="p-3 font-bold text-beige-800">+91 <?= htmlspecialchars($log['customer_phone'] ?? '') ?></td>
+                                <td class="p-3 font-bold text-beige-950">₹<?= htmlspecialchars((string) ($log['total_amount'] ?? '0')) ?></td>
                                 <td class="p-3">
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                        <?= htmlspecialchars($log['delivery_method']) ?>
+                                        <?= htmlspecialchars($log['delivery_method'] ?? 'local_log') ?>
                                     </span>
                                 </td>
-                                <td class="p-3 text-beige-600"><?= date('d M, h:i A', strtotime($log['timestamp'])) ?></td>
+                                <td class="p-3 text-beige-600"><?= date('d M, h:i A', strtotime($log['timestamp'] ?? 'now') ?: time()) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

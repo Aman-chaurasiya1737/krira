@@ -23,8 +23,16 @@ WORKDIR /var/www/html
 # Copy all application files
 COPY . /var/www/html/
 
-# Bind Apache to Render's dynamic PORT environment variable
-RUN sed -i 's/80/${PORT}/g' /etc/apache2/sites-available/000-default.conf /etc/apache2/ports.conf
+# Bind Apache to Render's dynamic PORT environment variable & enable .htaccess rules
+RUN sed -i 's/80/${PORT}/g' /etc/apache2/sites-available/000-default.conf /etc/apache2/ports.conf \
+    && { \
+        echo 'ServerName localhost'; \
+        echo '<Directory /var/www/html>'; \
+        echo '    AllowOverride All'; \
+        echo '    Options -Indexes +FollowSymLinks'; \
+        echo '    Require all granted'; \
+        echo '</Directory>'; \
+    } > /etc/apache2/conf-enabled/krira-security.conf
 ENV PORT=80
 
 # Configure write permissions for local data fallback storage

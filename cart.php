@@ -47,7 +47,7 @@ $activeCoupon = $cart->getCoupon();
             <div class="lg:col-span-8 min-w-0 space-y-4">
                 <div class="bg-white rounded-2xl border border-beige-200 shadow-sm overflow-hidden">
                     <div class="p-4 sm:p-6 border-b border-beige-200 flex items-center justify-between gap-2">
-                        <span class="text-sm font-bold text-beige-950">
+                        <span id="cart-items-heading" class="text-sm font-bold text-beige-950">
                             Bag Items (<?= $cart->getTotalCount() ?> <?= $cart->getTotalCount() === 1 ? 'Piece' : 'Pieces' ?>)
                         </span>
                         <a href="actions/cart-actions.php?action=clear" class="text-xs text-red-700 hover:underline font-medium shrink-0">
@@ -75,7 +75,7 @@ $activeCoupon = $cart->getCoupon();
                                             <span>•</span>
                                             <span class="truncate"><?= htmlspecialchars($item['fabric'] ?? 'Designer Silk') ?></span>
                                         </div>
-                                        <div class="font-bold text-sm text-beige-950 sm:hidden">
+                                        <div class="item-total-<?= htmlspecialchars($key) ?> font-bold text-sm text-beige-950 sm:hidden">
                                             ₹<?= number_format($item['price'] * $item['quantity']) ?>
                                         </div>
                                     </div>
@@ -101,7 +101,7 @@ $activeCoupon = $cart->getCoupon();
                                     </div>
 
                                     <div class="hidden sm:block text-right min-w-[90px]">
-                                        <div class="font-bold text-sm text-beige-950">
+                                        <div class="item-total-<?= htmlspecialchars($key) ?> font-bold text-sm text-beige-950">
                                             ₹<?= number_format($item['price'] * $item['quantity']) ?>
                                         </div>
                                         <div class="text-[11px] text-beige-500">

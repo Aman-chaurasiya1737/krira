@@ -192,6 +192,15 @@ function initCartQuantityUpdaters() {
                         window.location.reload();
                     } else {
                         updateCartBadges(data.cart_count);
+                        const headingEl = document.getElementById('cart-items-heading');
+                        if (headingEl) {
+                            headingEl.textContent = `Bag Items (${data.cart_count} ${data.cart_count === 1 ? 'Piece' : 'Pieces'})`;
+                        }
+                        if (data.item_total !== undefined) {
+                            document.querySelectorAll(`.item-total-${cartKey}`).forEach(el => {
+                                el.textContent = '₹' + Number(data.item_total).toLocaleString('en-IN');
+                            });
+                        }
                         const subtotalEl = document.getElementById('cart-subtotal-val');
                         const discountEl = document.getElementById('cart-discount-val');
                         const totalEl = document.getElementById('cart-total-val');

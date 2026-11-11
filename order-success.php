@@ -10,12 +10,14 @@ $orderId   = trim($_GET['order_id'] ?? '');
 $firestore = new FirestoreService();
 $order     = null;
 
-if (!empty($_SESSION['latest_order']) && $_SESSION['latest_order']['order_id'] === $orderId) {
+if (!empty($_SESSION['latest_order']) && ($_SESSION['latest_order']['order_id'] ?? '') === $orderId) {
     $order       = $_SESSION['latest_order'];
     $storageMode = $_SESSION['latest_order_storage'] ?? $firestore->getStorageMode();
+    $mailSent    = !empty($_SESSION['latest_order_mail_sent']);
 } else {
     $order       = $firestore->getOrder($orderId);
     $storageMode = $firestore->getStorageMode();
+    $mailSent    = true;
 }
 
 if (!$order) {
@@ -47,9 +49,9 @@ require_once __DIR__ . '/includes/navbar.php';
                 <i class="fa-solid fa-database text-beige-700"></i>
                 <span>Storage: <strong><?= $storageMode === 'firestore' ? 'Firestore (krira-a93e7)' : 'Local Fallback JSON' ?></strong></span>
             </div>
-            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                <i class="fa-solid fa-envelope text-emerald-600"></i>
-                <span>Notification Sent: <strong><?= htmlspecialchars(ADMIN_ORDER_EMAIL) ?></strong></span>
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold <?= $mailSent ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-amber-50 text-amber-900 border border-amber-300' ?>">
+                <i class="fa-solid fa-envelope <?= $mailSent ? 'text-emerald-600' : 'text-amber-600' ?>"></i>
+                <span><?= $mailSent ? 'Notification Sent:' : 'Logged for Dispatch:' ?> <strong><?= htmlspecialchars(ADMIN_ORDER_EMAIL) ?></strong></span>
             </div>
         </div>
     </div>
@@ -72,8 +74,8 @@ require_once __DIR__ . '/includes/navbar.php';
 
             <div class="sm:text-right">
                 <span class="text-xs font-bold uppercase tracking-wider text-beige-500 block">Cash on Delivery Invoice</span>
-                <span class="font-mono text-sm font-bold text-beige-950 block"><?= htmlspecialchars($order['order_id']) ?></span>
-                <span class="text-xs text-beige-600 block">Date: <?= date('d M Y, h:i A', strtotime($order['created_at'])) ?></span>
+                <span class="font-mono text-sm font-bold text-beige-950 block"><?= htmlspecialchars($order['order_id'] ?? '') ?></span>
+                <span class="text-xs text-beige-600 block">Date: <?= date('d M Y, h:i A', strtotime($order['created_at'] ?? 'now') ?: time()) ?></span>
                 <span class="inline-block mt-1 px-2.5 py-0.5 rounded text-[10px] font-bold bg-beige-200 text-beige-950 uppercase">
                     Payment: Cash on Delivery (COD)
                 </span>
@@ -83,11 +85,11 @@ require_once __DIR__ . '/includes/navbar.php';
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-beige-50 p-5 rounded-xl border border-beige-200 text-xs">
             <div>
                 <span class="font-bold text-beige-950 uppercase tracking-wider block mb-2 text-[10px]">Delivery Destination</span>
-                <div class="text-beige-950 font-bold text-sm mb-1"><?= htmlspecialchars($order['customer_info']['full_name']) ?></div>
+                <div class="text-beige-950 font-bold text-sm mb-1"><?= htmlspecialchars($order['customer_info']['full_name'] ?? '') ?></div>
                 <div class="text-beige-700 leading-relaxed">
-                    <?= nl2br(htmlspecialchars($order['customer_info']['address'])) ?><br>
-                    <?= htmlspecialchars($order['customer_info']['city']) ?>, <?= htmlspecialchars($order['customer_info']['state']) ?> - <strong><?= htmlspecialchars($order['customer_info']['pincode']) ?></strong><br>
-                    Phone: <strong>+91 <?= htmlspecialchars($order['customer_info']['phone']) ?></strong>
+                    <?= nl2br(htmlspecialchars($order['customer_info']['address'] ?? '')) ?><br>
+                    <?= htmlspecialchars($order['customer_info']['city'] ?? '') ?>, <?= htmlspecialchars($order['customer_info']['state'] ?? '') ?> - <strong><?= htmlspecialchars($order['customer_info']['pincode'] ?? '') ?></strong><br>
+                    Phone: <strong>+91 <?= htmlspecialchars($order['customer_info']['phone'] ?? '') ?></strong>
                     <?php if (!empty($order['customer_info']['email'])): ?>
                         <br>Email: <?= htmlspecialchars($order['customer_info']['email']) ?>
                     <?php endif; ?>

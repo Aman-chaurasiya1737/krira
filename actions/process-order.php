@@ -105,9 +105,9 @@ $saveResult = $firestore->createOrder($orderPayload);
 $mailer = new OrderMailer();
 $mailResult = $mailer->sendOrderNotification($orderPayload);
 
-$_SESSION['latest_order']             = $orderPayload;
-$_SESSION['latest_order_storage']     = $saveResult['mode'] ?? 'local_fallback';
-$_SESSION['latest_order_mail_status'] = $mailResult['message'] ?? '';
+$_SESSION['latest_order']           = $orderPayload;
+$_SESSION['latest_order_storage']   = $saveResult['mode'] ?? 'local_fallback';
+$_SESSION['latest_order_mail_sent'] = !empty($mailResult['success']);
 
 $cart->clear();
 

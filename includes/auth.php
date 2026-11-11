@@ -119,7 +119,7 @@ class AuthService {
 
             if ($response['status'] === 200 && !empty($response['data']['localId'])) {
                 $data = $response['data'];
-                $name = $data['displayName'] ?: ($localUser['name'] ?? explode('@', $email)[0]);
+                $name = !empty($data['displayName']) ? $data['displayName'] : ($localUser['name'] ?? explode('@', $email)[0]);
 
                 $_SESSION['user'] = [
                     'uid'   => $data['localId'],
@@ -157,14 +157,14 @@ class AuthService {
         unset($_SESSION['user']);
     }
 
-    public function getLocalUsers(): array {
+    private function getLocalUsers(): array {
         if (!file_exists($this->usersFallbackFile)) {
             return [];
         }
         return json_decode((string) file_get_contents($this->usersFallbackFile), true) ?: [];
     }
 
-    public function getLocalUser(string $email): ?array {
+    private function getLocalUser(string $email): ?array {
         $users = $this->getLocalUsers();
         return $users[strtolower($email)] ?? null;
     }
@@ -180,7 +180,7 @@ class AuthService {
 
         @file_put_contents(
             $this->usersFallbackFile,
-            json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+            json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
         );
     }
 }

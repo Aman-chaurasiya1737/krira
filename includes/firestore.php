@@ -55,8 +55,8 @@ class FirestoreService {
             urlencode($this->apiKey)
         );
 
-        $payload = json_encode(['fields' => $this->phpToFirestoreFields($orderData)]);
-        $httpResult = kriraHttpRequest($endpoint, 'POST', $payload);
+        $payload = json_encode(['fields' => $this->phpToFirestoreFields($orderData)], JSON_INVALID_UTF8_SUBSTITUTE);
+        $httpResult = kriraHttpRequest($endpoint, 'POST', $payload ?: '{}', [], 6);
 
         if ($httpResult['error'] || ($httpResult['status'] !== 200 && $httpResult['status'] !== 201)) {
             error_log("Firestore API Error (HTTP {$httpResult['status']}): " . ($httpResult['error'] ?: $httpResult['body']));
@@ -93,7 +93,7 @@ class FirestoreService {
                 urlencode($this->apiKey)
             );
 
-            $httpResult = kriraHttpRequest($endpoint, 'GET');
+            $httpResult = kriraHttpRequest($endpoint, 'GET', null, [], 6);
             if ($httpResult['status'] === 200 && isset($httpResult['data']['fields'])) {
                 return $this->firestoreFieldsToPhp($httpResult['data']['fields']);
             }
@@ -113,7 +113,7 @@ class FirestoreService {
 
         @file_put_contents(
             $this->fallbackFile,
-            json_encode($orders, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+            json_encode($orders, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
         );
 
         return [
@@ -147,6 +147,9 @@ class FirestoreService {
         if (is_string($value)) return ['stringValue' => $value];
 
         if (is_array($value)) {
+            if (empty($value)) {
+                return ['arrayValue' => ['values' => []]];
+            }
             $isAssoc = array_keys($value) !== range(0, count($value) - 1);
             if ($isAssoc) {
                 return ['mapValue' => ['fields' => $this->phpToFirestoreFields($value)]];

@@ -138,18 +138,18 @@ class OrderMailer {
             'Coupon Discount'             => !empty($financials['discount']) ? ('-₹' . number_format($financials['discount'])) : 'None',
             'Delivery Fee'                => ($financials['shipping'] ?? 0) > 0 ? '₹' . number_format($financials['shipping']) : 'FREE',
             'Total Cash to Collect (COD)' => '₹' . number_format($financials['total_amount'] ?? 0),
-        ]);
+        ], JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}';
 
         $host = !empty($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-        $origin = getenv('WEB3FORMS_ORIGIN') ?: ($protocol . $host);
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+        $origin = getenv('WEB3FORMS_ORIGIN') ?: (($isHttps ? 'https://' : 'http://') . $host);
 
-        $headers = $this->buildWeb3FormsHeaders($origin);
-        $result = kriraHttpRequest($endpoint, 'POST', $payload, $headers, 8);
+        $result = kriraHttpRequest($endpoint, 'POST', $payload, $this->buildWeb3FormsHeaders($origin), 6);
 
-        // Retry with configured localhost origin if Web3Forms rejects unknown domain
-        if ($result['status'] === 403 && !empty($result['data']['message']) && stripos($result['data']['message'], 'domain') !== false) {
-            $result = kriraHttpRequest($endpoint, 'POST', $payload, $this->buildWeb3FormsHeaders('http://localhost'), 8);
+        // Retry with localhost origin if Web3Forms enforces the registered localhost origin
+        if (($result['status'] !== 200 || empty($result['data']['success'])) && $origin !== 'http://localhost') {
+            $result = kriraHttpRequest($endpoint, 'POST', $payload, $this->buildWeb3FormsHeaders('http://localhost'), 6);
         }
 
         if ($result['status'] === 200 && !empty($result['data']['success'])) {
