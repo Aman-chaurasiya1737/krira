@@ -1,98 +1,69 @@
 <?php
 /**
- * Cart Actions Handler (Add, Update, Remove, Apply Coupon)
+ * Cart Actions Handler (Add, Update, Remove, Coupon, Clear)
  */
+
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../includes/cart.php';
 
-header('Content-Type: application/json; charset=utf-8');
-
-$cart = new Cart();
+$cart   = new Cart();
 $isAjax = (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
     || (isset($_SERVER['CONTENT_TYPE']) && strpos($_SERVER['CONTENT_TYPE'], 'application/json') !== false);
 
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
+function respondCart(bool $isAjax, array $payload, string $redirectUrl): void {
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload);
+        exit;
+    }
+
+    header('Location: ' . $redirectUrl);
+    exit;
+}
+
 switch ($action) {
     case 'add':
-        $productId = (int)($_POST['product_id'] ?? 0);
-        $size = trim($_POST['size'] ?? 'M');
-        $quantity = (int)($_POST['quantity'] ?? 1);
-
-        $result = $cart->add($productId, $size, $quantity);
-        
-        if (!$isAjax) {
-            // If submitted normally from a form (like Buy Now)
-            if (!empty($_POST['redirect_to_checkout'])) {
-                header('Location: ../checkout.php');
-                exit;
-            }
-            header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '../index.php'));
-            exit;
-        }
-
-        echo json_encode($result);
-        exit;
+        $result = $cart->add(
+            (int) ($_POST['product_id'] ?? 0),
+            trim($_POST['size'] ?? 'M'),
+            (int) ($_POST['quantity'] ?? 1)
+        );
+        $target = !empty($_POST['redirect_to_checkout'])
+            ? '../checkout.php'
+            : ($_SERVER['HTTP_REFERER'] ?? '../index.php');
+        respondCart($isAjax, $result, $target);
 
     case 'update':
-        $cartKey = trim($_POST['cart_key'] ?? '');
-        $quantity = (int)($_POST['quantity'] ?? 1);
-
-        $result = $cart->update($cartKey, $quantity);
-
-        if (!$isAjax) {
-            header('Location: ../cart.php');
-            exit;
-        }
-
-        echo json_encode($result);
-        exit;
+        $result = $cart->update(
+            trim($_POST['cart_key'] ?? ''),
+            (int) ($_POST['quantity'] ?? 1)
+        );
+        respondCart($isAjax, $result, '../cart.php');
 
     case 'remove':
         $cartKey = trim($_POST['cart_key'] ?? $_GET['cart_key'] ?? '');
         $result = $cart->remove($cartKey);
-
-        if (!$isAjax) {
-            header('Location: ../cart.php');
-            exit;
-        }
-
-        echo json_encode($result);
-        exit;
+        respondCart($isAjax, $result, '../cart.php');
 
     case 'coupon':
-        $code = trim($_POST['coupon_code'] ?? '');
-        $result = $cart->applyCoupon($code);
-
+        $result = $cart->applyCoupon(trim($_POST['coupon_code'] ?? ''));
         if (!$isAjax) {
             $_SESSION['coupon_message'] = $result;
-            header('Location: ../cart.php');
-            exit;
         }
-
-        echo json_encode($result);
-        exit;
+        respondCart($isAjax, $result, '../cart.php');
 
     case 'remove_coupon':
         $cart->removeCoupon();
-        if (!$isAjax) {
-            header('Location: ../cart.php');
-            exit;
-        }
-        echo json_encode(['success' => true, 'message' => 'Coupon removed.']);
-        exit;
+        respondCart($isAjax, ['success' => true, 'message' => 'Coupon removed.'], '../cart.php');
 
     case 'clear':
         $cart->clear();
-        if (!$isAjax) {
-            header('Location: ../cart.php');
-            exit;
-        }
-        echo json_encode(['success' => true, 'message' => 'Bag emptied.']);
-        exit;
+        respondCart($isAjax, ['success' => true, 'message' => 'Bag emptied.'], '../cart.php');
 
     default:
+        header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['success' => false, 'message' => 'Invalid action specified.']);
         exit;
 }
-

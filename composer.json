@@ -1,13 +1,9 @@
 {
-    "name": "krira/ethnic-couture-php",
-    "description": "Krira - Modern Indian Ladies Ethnic Suits E-Commerce Store with Google Cloud Firestore & Web3Forms Email Automation",
+    "name": "krira/couture-php",
+    "description": "Krira - Luxury Bridal Lehengas & Designer Gowns E-Commerce Store with Google Cloud Firestore & Web3Forms Email Automation",
     "type": "project",
     "require": {
         "php": ">=8.0"
-    },
-    "suggest": {
-        "google/cloud-firestore": "For official Google Cloud Firestore gRPC / REST client SDK",
-        "kreait/firebase-php": "For full Firebase Admin SDK"
     },
     "authors": [
         {
@@ -15,4 +11,3 @@
         }
     ]
 }
-

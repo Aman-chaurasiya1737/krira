@@ -1,5 +1,5 @@
 /**
- * Krira Ethnic Couture - Interactive Frontend Script
+ * Krira Couture - Interactive Frontend Script
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,33 +11,33 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Toast Notification System
+ * Toast Notification System (Responsive + Luxury Beige Theme)
  */
 function showToast(message, type = 'success') {
     let container = document.getElementById('toast-container');
     if (!container) {
         container = document.createElement('div');
         container.id = 'toast-container';
-        container.className = 'fixed bottom-5 right-5 z-50 flex flex-col space-y-3 pointer-events-none';
+        container.className = 'fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col space-y-3 pointer-events-none sm:max-w-md';
         document.body.appendChild(container);
     }
 
     const toast = document.createElement('div');
-    toast.className = `pointer-events-auto flex items-center px-5 py-4 rounded-xl shadow-2xl text-sm font-medium text-white toast-animate transition-all duration-300 max-w-md ${
-        type === 'success' ? 'bg-[#800020] border-l-4 border-[#d4af37]' : 'bg-red-700'
+    toast.className = `pointer-events-auto flex items-center px-4 sm:px-5 py-3.5 rounded-xl shadow-2xl text-xs sm:text-sm font-medium text-[#FAF8F5] toast-animate transition-all duration-300 w-full sm:w-auto ${
+        type === 'success' ? 'bg-[#3D2E1E] border-l-4 border-[#C5AE8E]' : 'bg-red-800 border-l-4 border-red-300'
     }`;
 
-    const icon = type === 'success' 
-        ? '<i class="fa-solid fa-circle-check text-[#d4af37] text-lg mr-3"></i>' 
-        : '<i class="fa-solid fa-triangle-exclamation text-amber-300 text-lg mr-3"></i>';
+    const icon = type === 'success'
+        ? '<i class="fa-solid fa-circle-check text-[#D9C8B0] text-lg mr-3 shrink-0"></i>'
+        : '<i class="fa-solid fa-triangle-exclamation text-amber-300 text-lg mr-3 shrink-0"></i>';
 
     toast.innerHTML = `
-        <div class="flex items-center justify-between w-full">
-            <div class="flex items-center">
+        <div class="flex items-center justify-between w-full min-w-0">
+            <div class="flex items-center min-w-0">
                 ${icon}
-                <span>${message}</span>
+                <span class="break-words">${message}</span>
             </div>
-            <button class="ml-4 text-white/70 hover:text-white" onclick="this.parentElement.parentElement.remove()">
+            <button class="ml-4 text-[#FAF8F5]/70 hover:text-white shrink-0" onclick="this.parentElement.parentElement.remove()">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -86,7 +86,6 @@ function initAddToCartForms() {
                 }
             } catch (err) {
                 console.error(err);
-                // Fallback to traditional form submit if fetch fails
                 form.submit();
             } finally {
                 if (submitBtn) {
@@ -126,8 +125,8 @@ function initProductGallery() {
             const newSrc = thumb.getAttribute('data-full-src') || thumb.src;
             mainImg.src = newSrc;
 
-            thumbnails.forEach(t => t.classList.remove('ring-2', 'ring-[#800020]', 'opacity-100'));
-            thumb.classList.add('ring-2', 'ring-[#800020]', 'opacity-100');
+            thumbnails.forEach(t => t.classList.remove('ring-2', 'ring-beige-800', 'border-transparent', 'opacity-100'));
+            thumb.classList.add('ring-2', 'ring-beige-800', 'border-transparent', 'opacity-100');
         });
     });
 }
@@ -144,12 +143,12 @@ function initSizeSelectors() {
     sizeButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             sizeButtons.forEach(b => {
-                b.classList.remove('bg-[#800020]', 'text-white', 'border-[#800020]');
-                b.classList.add('bg-white', 'text-gray-700', 'border-gray-300');
+                b.classList.remove('bg-beige-900', 'text-beige-50', 'border-beige-900');
+                b.classList.add('bg-white', 'text-beige-900', 'border-beige-300');
             });
 
-            btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
-            btn.classList.add('bg-[#800020]', 'text-white', 'border-[#800020]');
+            btn.classList.remove('bg-white', 'text-beige-900', 'border-beige-300');
+            btn.classList.add('bg-beige-900', 'text-beige-50', 'border-beige-900');
 
             hiddenInput.value = btn.getAttribute('data-size');
         });
@@ -165,9 +164,8 @@ function initCartQuantityUpdaters() {
             const cartKey = btn.getAttribute('data-key');
             const action = btn.getAttribute('data-action');
             const qtySpan = document.getElementById(`qty-${cartKey}`);
-            let currentQty = parseInt(qtySpan ? qtySpan.textContent : '1', 10);
-
-            let newQty = action === 'increase' ? currentQty + 1 : currentQty - 1;
+            const currentQty = parseInt(qtySpan ? qtySpan.textContent : '1', 10);
+            const newQty = action === 'increase' ? currentQty + 1 : currentQty - 1;
 
             const formData = new FormData();
             formData.append('action', 'update');
@@ -190,14 +188,15 @@ function initCartQuantityUpdaters() {
                         qtySpan.textContent = newQty;
                     }
 
-                    // Reload page if cart became empty or update numbers
                     if (data.cart_count === 0) {
                         window.location.reload();
                     } else {
                         updateCartBadges(data.cart_count);
                         const subtotalEl = document.getElementById('cart-subtotal-val');
+                        const discountEl = document.getElementById('cart-discount-val');
                         const totalEl = document.getElementById('cart-total-val');
                         if (subtotalEl) subtotalEl.textContent = '₹' + Number(data.subtotal).toLocaleString('en-IN');
+                        if (discountEl && data.discount !== undefined) discountEl.textContent = '-₹' + Number(data.discount).toLocaleString('en-IN');
                         if (totalEl) totalEl.textContent = '₹' + Number(data.total).toLocaleString('en-IN');
                     }
                 }
@@ -209,15 +208,23 @@ function initCartQuantityUpdaters() {
 }
 
 /**
- * Fallback for images if an external URL is slow or blocked
+ * Fallback placeholder for external image failures
  */
 function initImageFallbacks() {
-    const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="%23fdfbf7"><rect width="600" height="800" fill="%23800020"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="serif" font-size="28" fill="%23d4af37">Krira Ethnic Couture</text><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23ffffff">Indian Ladies Designer Suit</text></svg>`;
+    const fallbackSvg = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">'
+        + '<rect width="600" height="800" fill="#F4EFE6"/>'
+        + '<rect x="24" y="24" width="552" height="752" fill="none" stroke="#D9C8B0" stroke-width="2"/>'
+        + '<text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="serif" font-size="30" fill="#3D2E1E">KRIRA</text>'
+        + '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#725A3E">Bridal Lehengas &amp; Designer Gowns</text>'
+        + '</svg>'
+    );
 
     document.querySelectorAll('img').forEach(img => {
         img.addEventListener('error', () => {
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = '1';
             img.src = fallbackSvg;
         });
     });
 }
-

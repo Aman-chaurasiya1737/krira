@@ -1,55 +1,66 @@
 <?php
 /**
- * Vercel Serverless Function Entry Point & Router for PHP
+ * Vercel Serverless Function Entry Point & Security Router for PHP
  */
 
-// Set working directory to project root
-chdir(dirname(__DIR__));
+if (!ob_get_level()) {
+    ob_start();
+}
+
+$rootDir = realpath(dirname(__DIR__)) ?: dirname(__DIR__);
+chdir($rootDir);
 
 $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
-$uriPath = parse_url($requestUri, PHP_URL_PATH);
-$path = trim($uriPath, '/');
+$uriPath = (string) parse_url($requestUri, PHP_URL_PATH);
+$path = trim(str_replace('\\', '/', $uriPath), '/');
+
+// Block access to internal config/data/source directories and dotfiles
+if ($path !== '' && preg_match('#^(?:config|data|includes|api)(?:/|$)|^\.|\.env|Dockerfile|render\.yaml|vercel\.json|composer\.json#i', $path)) {
+    http_response_code(403);
+    exit('Access denied.');
+}
 
 // Root homepage
 if ($path === '' || $path === 'index.php') {
-    require dirname(__DIR__) . '/index.php';
+    require $rootDir . '/index.php';
     exit;
 }
 
-$rootDir = dirname(__DIR__);
-$target = $rootDir . '/' . $path;
+// Resolve target safely inside project root
+$rootPrefix = rtrim($rootDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+$candidate = $rootDir . DIRECTORY_SEPARATOR . $path;
+$resolved = realpath($candidate);
+$resolvedPhp = realpath($candidate . '.php');
 
-// Serve specific PHP file directly if requested (e.g. /product.php, /actions/cart-actions.php)
-if (is_file($target) && pathinfo($target, PATHINFO_EXTENSION) === 'php') {
-    require $target;
-    exit;
-}
+if ($resolved && strpos($resolved, $rootPrefix) === 0 && is_file($resolved)) {
+    $ext = strtolower(pathinfo($resolved, PATHINFO_EXTENSION));
+    if ($ext === 'php') {
+        require $resolved;
+        exit;
+    }
 
-// Extensionless route (e.g. /product, /cart, /checkout, /order-success)
-if (is_file($target . '.php')) {
-    require $target . '.php';
-    exit;
-}
-
-// Static asset fallback if routed here
-if (is_file($target)) {
-    $ext = pathinfo($target, PATHINFO_EXTENSION);
     $mimes = [
-        'css'  => 'text/css',
-        'js'   => 'application/javascript',
+        'css'  => 'text/css; charset=utf-8',
+        'js'   => 'application/javascript; charset=utf-8',
         'svg'  => 'image/svg+xml',
         'png'  => 'image/png',
         'jpg'  => 'image/jpeg',
         'jpeg' => 'image/jpeg',
-        'json' => 'application/json'
+        'webp' => 'image/webp',
+        'json' => 'application/json; charset=utf-8',
     ];
     if (isset($mimes[$ext])) {
         header('Content-Type: ' . $mimes[$ext]);
     }
-    readfile($target);
+    readfile($resolved);
     exit;
 }
 
-// Fallback to homepage
-require $rootDir . '/index.php';
+// Clean extensionless PHP routes (e.g. /product, /cart, /checkout, /login)
+if ($resolvedPhp && strpos($resolvedPhp, $rootPrefix) === 0 && is_file($resolvedPhp)) {
+    require $resolvedPhp;
+    exit;
+}
 
+// Default fallback to homepage
+require $rootDir . '/index.php';
